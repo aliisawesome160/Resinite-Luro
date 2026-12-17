@@ -1,0 +1,16 @@
+node_modules/
+dist/
+config.ini
+.env*
+*.key
+*.pem
+*.log
+*.exe
+*.elf
+__pycache__/
+dt_downloads/
+Saves/
+Transfer-Metadata/
+Luro Backups/
+build/windows-python/*
+!build/windows-python/python312._pth
