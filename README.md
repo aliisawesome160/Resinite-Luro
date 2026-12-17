@@ -1,6 +1,6 @@
 # Resinite Luro
 
-Windows x64 preview 0.7.0 for personal, offline Grand Theft Auto VI and Resident Evil PS5 story saves. Built on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) under GPLv3. See NOTICE.txt and LICENSE.
+Windows x64 preview 0.7.1 for personal, offline Grand Theft Auto VI and Resident Evil PS5 story saves. Built on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) under GPLv3. See NOTICE.txt and LICENSE.
 
 ## What's new in 0.6.1
 

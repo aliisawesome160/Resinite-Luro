@@ -907,6 +907,7 @@ async function loadInterface(language, page) {
 }
 
 app.whenReady().then(() => {
+  if (process.platform === 'win32') app.setAppUserModelId('org.resiniteluro.desktop');
   if (['win32', 'linux'].includes(process.platform) && app.isPackaged) void cleanUpdates(updateRoot, app.getVersion()).catch(console.warn);
   let startup;
   try {
@@ -919,7 +920,7 @@ app.whenReady().then(() => {
       minHeight: 680,
       autoHideMenuBar: process.platform !== 'darwin',
       backgroundColor: '#11151b',
-      icon: path.join(__dirname, 'icon.png'),
+      icon: path.join(__dirname, 'icon-256.png'),
       webPreferences: {
         backgroundThrottling: false,
         preload: path.join(__dirname, 'preload.cjs'),
