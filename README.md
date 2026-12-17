@@ -1,8 +1,12 @@
 # Resinite Luro
 
-Windows x64 preview 0.4.0 for personal, offline Resident Evil PS5 story saves. Built on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) under GPLv3. See NOTICE.txt and LICENSE.
+Windows x64 preview 0.5.0 for personal, offline Resident Evil PS5 story saves. Built on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) under GPLv3. See NOTICE.txt and LICENSE.
 
 ## What's new
+
+Install v0.5.0 manually once if you use v0.4.0 or earlier. Choose a dedicated app folder and keep saves elsewhere. On startup the Windows app checks this repository for newer releases, including previews. After a 10-second countdown it checks the installer size and SHA-256 against GitHub, installs and restarts. Choose Later to skip this session. Settings allows manual checks and retries. The home screen shows the installed version and its release notes. The Windows installer is unsigned.
+
+## Earlier changes
 
 Single PS5 save returns now use GarlicSaves for encryption followed by a separate re-sign job. Resinite Luro checks both returned image headers, records the final hash under Windows protection and opens transfer review. A matching hash confirms that the service output is unchanged. It cannot prove the PS5 will accept a signature.
 

@@ -19,7 +19,7 @@ const freeQueue = require('./free_queue.cjs');
 const { checkLocalOracle } = require('./local_oracle_check.cjs');
 const { loadSettings, saveSettings } = require('./config.cjs');
 const { authorizeDevice } = require('./device_auth.cjs');
-const { checkForUpdates, isUpdateUrl } = require('./updates.cjs');
+const { checkForUpdates, isUpdateUrl, checkInstall, failedAttempt } = require('./updates.cjs');
 const { stageUpdate, launchUpdate, cleanUpdates } = require('./background_update.cjs');
 let updatePending = false, stagedUpdate = null;
 const updateRoot = path.join(app.getPath('userData'), 'pending-updates');
@@ -1255,7 +1255,17 @@ ipcMain.handle('updates:open-link', (_event, url) => {
       || !['github.com', 'garlicsaves.com', 'www.garlicsaves.com'].includes(parsed.hostname)) throw new Error('This link is not opened from the release notes.');
   return shell.openExternal(parsed.href);
 });
-ipcMain.handle('updates:check', () => ({available:false}));
+ipcMain.handle('updates:check', async event => {
+  requireNetworkWindow(event);
+  if (!app.isPackaged) return {currentVersion:app.getVersion(),updateAvailable:false,development:true};
+  const settings=loadSettings();
+  const result=await checkForUpdates(app.getVersion(),{proxyUrl:settings.proxyUrl});
+  if(result.updateAvailable){
+    checkInstall(app.getPath('exe'),settings.output);
+    result.retryManually=await failedAttempt(updateRoot,result.latestVersion);
+  }
+  return result;
+});
 ipcMain.handle('updates:open', async (event, downloadUrl) => {
   if (!isUpdateUrl(downloadUrl)) throw new Error('Invalid update download URL');
   // Setup, portable exe and AppImage install themselves; the rest (macOS,
@@ -1269,9 +1279,10 @@ ipcMain.handle('updates:open', async (event, downloadUrl) => {
   if (busy()) throw new Error('Finish the active save or transfer operation before updating.');
   updatePending = true;
   try {
+    checkInstall(app.getPath('exe'),loadSettings().output);
     const proxyUrl = loadSettings().proxyUrl;
     const update = await checkForUpdates(app.getVersion(), { proxyUrl });
-    if (update.downloadUrl !== downloadUrl) throw new Error('The available update changed. Check again.');
+    if (!update.updateAvailable || update.downloadUrl !== downloadUrl) throw new Error('The available update changed. Check again.');
     if (!update.backgroundInstall) {
       // No package this copy can install by itself: open the release page.
       updatePending = false;
@@ -1282,6 +1293,7 @@ ipcMain.handle('updates:open', async (event, downloadUrl) => {
       await fs.promises.rm(staged.directory, { recursive: true, force: true });
       throw new Error('Finish the active save or transfer operation before updating.');
     }
+    checkInstall(app.getPath('exe'),loadSettings().output);
     stagedUpdate = staged;
     setImmediate(() => app.quit());
     return { staged: true };

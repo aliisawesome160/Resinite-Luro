@@ -100,6 +100,7 @@
  </div>
         </div>
 
+        <details id="versionNotes" class="card versionNotes"><summary id="homeVersion">What changed</summary><p>Resinite Luro now checks GitHub at launch. When an update is available, you can postpone it or let the app verify the download, install it and restart. Update status is available in Settings.</p></details>
         <section class="card accountLink" data-i18n-skip>
           <div><h3>GarlicSaves</h3><strong id="linkState" role="status">Checking this PC…</strong>
           <p>Sign in through your browser. Remote processing can send saves to GarlicSaves and its volunteer workers.</p></div>
@@ -586,8 +587,9 @@
           <p id="settingsStatus" class="settings-hint">Settings are stored in config.ini.</p>
         </div>
         <div class="card settings-footer">
+          <div class="versionInfo"><strong id="installedVersion"></strong><p>Checks GitHub on startup, including preview releases. Updates wait for active work to finish.</p></div>
           <button id="updateCheckBtn" type="button">Check for updates</button>
-          <button id="updateOpenBtn" type="button" hidden>Open download</button>
+          <button id="updateOpenBtn" type="button" hidden>Update now</button>
           <p id="updateStatus" class="settings-hint" aria-live="polite"></p>
         </div>
       </section>
@@ -863,13 +865,13 @@
     <h2 id="updateRequiredHeading">Update Available</h2>
     <p id="updateRequiredVersions"></p>
     <p id="updateRequiredPackage" class="modal-hint"></p>
-    <p id="updateRequiredDescription">Download the latest version now, or choose Download Later to continue this session.</p>
+    <p id="updateRequiredDescription">Resinite Luro will verify the installer and restart. Choose Later to keep using this version for now.</p>
     <h3 id="updateRequiredNotesHeading">Release notes</h3>
     <div id="updateRequiredNotes" class="update-release-notes" role="region" aria-labelledby="updateRequiredNotesHeading" tabindex="0"></div>
     <p id="updateRequiredStatus" class="modal-hint" role="status" aria-live="polite"></p>
     <div class="modal-actions">
       <button id="updateRequiredDownload" class="btn-primary" type="button" autofocus>Download update</button>
-      <button id="updateRequiredLater" type="button">Download Later</button>
+      <button id="updateRequiredLater" type="button">Later</button>
     </div>
   </dialog>
 

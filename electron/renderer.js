@@ -1857,12 +1857,13 @@ controls.updateCheckBtn.addEventListener('click', async () => {
   try {
     const result = await window.saveTransfer.checkForUpdates();
     if (request !== updateCheckVersion) return;
+    if(result.currentNotes) byId('versionNotes').querySelector('p').textContent=result.currentNotes;
     updateDownloadUrl = result.downloadUrl;
     controls.updateOpenBtn.hidden = !result.updateAvailable;
     controls.updateStatus.textContent = result.updateAvailable
       ? uiText`Version ${result.latestVersion} is available.`
       : uiText('You are up to date.');
-    requiredUpdate.offer(result, { force: true });
+    if(result.updateAvailable) requiredUpdate.offer(result, { force: true });
   } catch (error) {
     if (request === updateCheckVersion) controls.updateStatus.textContent = uiText`Could not check for updates: ${error.message}`;
   } finally {
@@ -1871,6 +1872,7 @@ controls.updateCheckBtn.addEventListener('click', async () => {
 });
 controls.updateOpenBtn.addEventListener('click', async () => {
   if (!updateDownloadUrl) return;
+  if (!canReloadLanguage()) {controls.updateStatus.textContent='Finish your work and close the workspace first.';return;}
   controls.updateOpenBtn.disabled = true;
   try {
     const result = await window.saveTransfer.openUpdate(updateDownloadUrl);
@@ -1888,13 +1890,25 @@ async function checkForUpdatesOnStartup() {
   const request = ++updateCheckVersion;
   try {
     const result = await window.saveTransfer.checkForUpdates();
-    if (request !== updateCheckVersion || !result.updateAvailable) return;
+    if (request !== updateCheckVersion) return;
+    if(result.currentNotes) byId('versionNotes').querySelector('p').textContent=result.currentNotes;
+    if(!result.updateAvailable){
+      controls.updateStatus.textContent=result.development?'Development build. Updates disabled.':'Up to date · v'+result.currentVersion;
+      return;
+    }
+    if(result.retryManually){
+      updateDownloadUrl=result.downloadUrl;
+      controls.updateOpenBtn.hidden=false;
+      controls.updateStatus.textContent='Previous update did not finish. Choose Update now to retry.';
+      status('Update incomplete. Open Settings to retry.');
+      return;
+    }
     updateDownloadUrl = result.downloadUrl;
     controls.updateOpenBtn.hidden = false;
     controls.updateStatus.textContent = uiText`Update Available! Version ${result.latestVersion}`;
     status(uiText`Update Available! Version ${result.latestVersion}`);
     requiredUpdate.offer(result);
-  } catch {}
+  } catch(error) {controls.updateStatus.textContent='Startup check failed. '+error.message;}
 }
 
 
@@ -1922,6 +1936,10 @@ async function loadSettings() {
   }
   renderConsoleLocator(); updateConsoleDirection();
   window.saveTransfer.version().then((version) => {
+    byId('installedVersion').textContent='Resinite Luro v'+version;
+    byId('homeVersion').textContent='v'+version+' · What changed';
+    const seen='luro.seen.'+version;
+    try { if(!localStorage.getItem(seen)){byId('versionNotes').open=true;localStorage.setItem(seen,'yes');} } catch {}
     controls.appVersion.textContent = `v${version}`;
   });
 }

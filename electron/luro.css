@@ -34,3 +34,10 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--primary);outl
 .accountLink h3{color:var(--primary);margin-bottom:6px}
 .accountLink strong{font-size:16px}
 .accountLink p{margin:6px 0 0;color:var(--text-2);font-size:13px;line-height:1.5;max-width:600px}
+.versionNotes{padding:13px 20px;line-height:1.5;font-size:14px}
+.versionNotes summary{color:var(--primary);font-weight:600;cursor:pointer}
+.versionNotes p{white-space:pre-line;overflow-wrap:anywhere;max-height:12em;overflow:auto}
+.versionNotes p,.versionInfo p{margin:7px 0 0;font-size:13px;color:var(--text-2)}
+.versionInfo{width:100%;flex-basis:100%}
+.settings-footer:has(.versionInfo){flex-wrap:wrap}
+#updateRequiredStatus{color:var(--primary)}

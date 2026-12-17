@@ -14,7 +14,9 @@
     const message = document.getElementById('updateRequiredStatus');
     const download = document.getElementById('updateRequiredDownload');
     const later = document.getElementById('updateRequiredLater');
-    const quietKey = 'garlic-transfer.update-later';
+    const quietKey = 'resinite-luro.update-later';
+    let countdown;
+    function stopCountdown() { view.clearInterval(countdown); countdown=undefined; }
     let pending = null, timer = null, downloading = false, disposed = false, preparing = false, quiet = false;
     try {
       storage ??= view.sessionStorage;
@@ -23,6 +25,7 @@
 
     // Function = Update Display
     function display() {
+      download.textContent='Update now';
       versions.textContent = text`Installed: ${pending.currentVersion} · Available: ${pending.latestVersion}`;
       if (packageInfo) {
         packageInfo.textContent = pending.downloadMatched
@@ -51,6 +54,16 @@
       if (!ready()) { schedule(); return; }
       if (timer !== null) { view.clearTimeout(timer); timer = null; }
       display(); dialog.showModal();
+      if(pending.automatic){
+        let seconds=10;
+        const tick=()=>{
+          if(!pending || !dialog.open || disposed || downloading){stopCountdown();return;}
+          if(seconds===0){stopCountdown();void openDownload();return;}
+          message.textContent='Automatic update starts in '+seconds+' seconds. The app will restart.';
+          seconds--;
+        };
+        tick(); countdown=view.setInterval(tick,1000);
+      }
     }
     // Function = Prepare Update
     function present() {
@@ -72,6 +85,8 @@
     // Function = Update Download
     async function openDownload() {
       if (!pending || downloading || disposed) return;
+      stopCountdown();
+      later.disabled=true;
       const offered = pending;
       downloading = true; download.disabled = true;
       message.textContent = text(offered.backgroundInstall ? 'Downloading and verifying the update…' : 'Opening the official download link…');
@@ -79,16 +94,18 @@
         const result = await onDownload(offered.downloadUrl);
         if (!disposed && pending === offered) message.textContent = text(result?.staged ? 'Update verified. Restarting…' : 'The download link is open. Install the update and restart when ready.');
       } catch (error) {
-        if (!disposed && pending === offered) message.textContent = text`Could not open the download link: ${error.message}`;
+        if (!disposed && pending === offered) message.textContent = text`Update failed: ${error.message}`;
       } finally {
         downloading = false;
-        if (!disposed) download.disabled = false;
+        if (!disposed) {download.disabled=false;later.disabled=false;}
       }
     }
 
     // Function = Download Later
     function deferUpdate() {
       if (disposed) return;
+      if(downloading)return;
+      stopCountdown();
       quiet = true;
       try { storage?.setItem(quietKey, '1'); } catch {}
       pending = null;
@@ -99,6 +116,7 @@
 
     // Function = Update Cleanup
     function dispose() {
+      stopCountdown();
       disposed = true;
       pending = null;
       if (timer !== null) { view.clearTimeout(timer); timer = null; }
@@ -123,6 +141,8 @@
       offer(result, { force = false } = {}) {
         if (disposed || (quiet && !force) || result?.updateAvailable !== true || !result.latestVersion || !result.currentVersion || !result.downloadUrl) return false;
         pending = {
+          automatic: !force && result.backgroundInstall && !result.retryManually,
+          backgroundInstall: result.backgroundInstall,
           currentVersion: String(result.currentVersion), latestVersion: String(result.latestVersion), downloadUrl: String(result.downloadUrl),
           systemLabel: String(result.systemLabel || ''), assetName: String(result.assetName || ''),
           releaseNotes: typeof result.releaseNotes === 'string' ? result.releaseNotes.trim() : '',
