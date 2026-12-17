@@ -33,6 +33,8 @@ function pythonBin() {
   if (process.platform === 'win32') {
     const bundled = path.join(resourceRoot, 'python', 'python.exe');
     try { fs.accessSync(bundled); return bundled; } catch {}
+    const dev = path.join(resourceRoot, '.venv', 'Scripts', 'python.exe');
+    if (!packaged && fs.existsSync(dev)) return dev;
     return 'python';
   }
   if (process.platform === 'darwin') {
