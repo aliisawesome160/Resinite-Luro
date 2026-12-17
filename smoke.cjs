@@ -8,18 +8,26 @@ app.on('browser-window-created',(e,w)=>{
  w.webContents.on('console-message',(e)=>{if(e.level==='error') console.log(e.message.slice(0,140))})
  w.webContents.once('did-finish-load',()=>setTimeout(async()=>{
   try{
-   for(const page of ['console','vault','download','library','upload','settings','history','help']){
+   for(const page of ['console','vault','download','upload','settings','history','help','library']){
     console.log(page,await w.webContents.executeJavaScript(`document.querySelector('[data-page="${page}"]').click();document.querySelector('.page:not([hidden])')?.id`))
     await new Promise(r=>setTimeout(r,350))
     fs.writeFileSync('.luro-smoke/'+page+'.png',(await w.webContents.capturePage()).resize({width:1100}).toPNG())
    }
    await w.webContents.executeJavaScript(`
-document.querySelector('[data-page="library"]').click();
+
+applyMySaveSelection({entry:{storage:true,localSource:'pc',title:'PPSA01547',name:'Grand Theft Auto VI',id:'1234567890abcdef/PPSA01547',owner:'1234567890abcdef',files:[]},file:{file:'example.bin',size:1024}});
+document.getElementById('saveMoreBtn').click();
+const removal=document.getElementById('removeLocalGame');
+if(!removal.getClientRects().length || removal.disabled)throw Error('Remove: '+removal.disabled+' '+removal.closest('[hidden]')?.id+' '+removal.closest('[hidden]')?.className+' '+document.getElementById('saveMoreBtn').disabled+' '+document.getElementById('saveMoreBtn').getAttribute('aria-expanded'));
+closeExportMenu();
+selectedLocalSave=null;
+workspaceDetails={titleId:'PPSA01547',gameName:'Grand Theft Auto VI',files:[]};
 selectedWorkspaceFile={path:'example.bin',size:1024,readOnly:false};
 selectedFileBytes=new Uint8Array(1024);
 for(let i=0;i<1024;i++)selectedFileBytes[i]=(i*33+127)%251;
 selectedFileBytes.set([250,0,0,0],32);
 renderEditor(bytesToHex(selectedFileBytes),'hex',false);
+if(document.getElementById('editorGameTitle').textContent!=='Grand Theft Auto VI (PPSA01547)')throw Error('Wrong game in editor');
 `);
 await new Promise(r=>setTimeout(r,300));
 console.log('preview',await w.webContents.executeJavaScript(`

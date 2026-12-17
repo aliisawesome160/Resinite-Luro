@@ -1,19 +1,16 @@
 const {execFile} = require('node:child_process');
 const {promisify} = require('node:util');
 const path = require('node:path');
-const {titleName} = require('./titles.cjs');
+const {supported} = require('./titles.cjs');
 const {consoleProfilePath} = require('./folder_paths.js');
 const {pythonBin,resourceRoot,workDir} = require('./paths.cjs');
-function supported(id) {
-  return /^PPSA\d{5}$/.test(id) && /resident evil|biohazard/i.test(titleName(id)) &&
-    !/demo|trial|maiden|resistance|re:verse/i.test(titleName(id));
-}
+
 const {app,safeStorage}=require('electron');
 const {receipts}=require('./luro_return.cjs');
 const store=()=>receipts(path.join(app.getPath('userData'),'signed-results'),safeStorage);
 async function readVerified(root,host,key,user) {
   if(!/^[a-f0-9]{16}\/PPSA\d{5}$/i.test(key) || !supported(key.split('/')[1]))
-    throw Error('Select a downloaded Resident Evil PS5 title.');
+    throw Error('Select a downloaded GTA VI or Resident Evil PS5 save.');
   const profile=consoleProfilePath(root,host);
   try {
     const args=['-m','poc.dt_luro','inventory',profile,key];

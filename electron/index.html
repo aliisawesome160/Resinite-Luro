@@ -154,7 +154,7 @@
             </div>
           </div>
         </div>
-      <details id="versionNotes" class="card versionNotes"><summary id="homeVersion">What changed</summary><p>The redesigned console hub brings network scanning, manual setup and account access together. Use the sidebar to switch between saves, backups and transfers.</p></details>
+      <details id="versionNotes" class="card versionNotes"><summary id="homeVersion">What changed</summary><p>Saves now show the game name and title ID in the editor and transfer confirmation. The console browser recognizes Grand Theft Auto VI and individual Resident Evil titles. In Save library, use More to move a game and its local backups to the Recycle Bin.</p></details>
       </section>
       <section id="vaultPage" class="page" hidden data-i18n-skip>
         <div class="page-header"><div class="eyebrow">LOCAL STORAGE &nbsp; / &nbsp; SHA-256</div><h2>Backups</h2>
@@ -167,7 +167,7 @@
       <section id="downloadPage" class="page" hidden>
         <div class="page-header">
           <h2>Download Saves</h2>
-          <p class="page-desc">Choose your PS5 user and a Resident Evil save. Remote processing shares data with GarlicSaves.</p>
+          <p class="page-desc">Choose your PS5 user and a Grand Theft Auto VI or Resident Evil save. Remote processing shares data with GarlicSaves.</p>
         </div>
 
         <div id="freeQueueCardDownload" class="card free-queue-card" data-free-queue hidden>
@@ -364,6 +364,7 @@
                     <button id="mySaveExportBtn" type="button">Export</button>
                     <button id="mySaveImportBtn" type="button">Replace</button>
                     <button id="mySaveResignBtn" type="button">Resign</button>
+                    <button id="removeLocalGame" class="danger" type="button" hidden>Delete local data and backups...</button>
                     <button id="resignReRegionBtn" type="button">ReRegion…</button>
                   </div>
                 </div>
@@ -858,7 +859,7 @@
     </div>
                 <div id="fileEditorPanel" class="file-editor" hidden>
                   <div class="editor-heading">
-                    <strong id="editorFileName"></strong>
+                    <div class="fileIdentity"><strong id="editorGameTitle"></strong><span id="editorFileName"></span></div>
                     <select id="editorMode" aria-label="Editor mode"><option value="hex">Hex</option><option value="text">Text</option></select>
                   </div>
                   <div class="editor-tools">
@@ -1110,6 +1111,7 @@
   <script src="editor_text_scroll.js"></script>
   <script src="editor_scroll.js"></script>
   <script src="save_inspector.js"></script>
+  <script src="game_identity.js"></script>
   <script src="value_editor.js"></script>
   <script src="my_saves.js"></script>
   <script src="garlic_stats_view.js"></script>

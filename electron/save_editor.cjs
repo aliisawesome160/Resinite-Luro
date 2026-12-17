@@ -291,7 +291,9 @@ async function workspaceInfoFromScan(scan, titleName, signal) {
   }).sort((left, right) => left.path.localeCompare(right.path));
   const sfo = await firstWorkspaceSfo(base, scan.sfoCandidates, scan.sfoInfo, signal);
   const metadata = await workspaceMetadata(scan, true, signal);
-  const titleId = metadata.titleId || sfo.titleId;
+  const mismatch = !metadata.saves.length && metadata.titleId && sfo.titleId && metadata.titleId !== sfo.titleId;
+  if (mismatch) throw Error('The game IDs in chives.json and param.sfo disagree. Check the original save.');
+  const titleId = sfo.titleId || metadata.titleId;
   const gameName = id => (typeof titleName === 'function' && titleName(id)) || 'Unknown title';
   return {
     root: base,

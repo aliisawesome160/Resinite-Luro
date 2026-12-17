@@ -93,6 +93,7 @@ contextBridge.exposeInMainWorld('saveTransfer', {
   localSaves: (assets) => ipcRenderer.invoke('local:inventory', assets),
   localProfiles: (assets) => ipcRenderer.invoke('local:profiles', assets),
   storageState: () => ipcRenderer.invoke('storage:state'),
+  removeLocalGame: selection=>ipcRenderer.invoke('storage:remove-game',selection),
   storageInventory: () => ipcRenderer.invoke('storage:inventory'),
   exportLocalSave: (options) => ipcRenderer.invoke('local:export', options),
   importLocalSave: (options) => ipcRenderer.invoke('local:import', options),

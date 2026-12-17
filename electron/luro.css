@@ -234,3 +234,10 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px #ff714218}
 @media(max-width:1150px){
  #consolePage .luroHero:before{background-position:center,80% center}
 }
+
+.fileIdentity{display:flex;align-items:baseline;gap:14px;min-width:0;flex-wrap:wrap}
+#editorGameTitle{color:var(--primary);font-size:15px}
+#editorFileName{font:13px Consolas,monospace;color:var(--text-2);overflow-wrap:anywhere}
+
+#saveMoreOptions{left:auto;right:0;min-width:236px}
+#removeLocalGame{color:#ff927c;border-top:1px solid var(--border);margin-top:4px}

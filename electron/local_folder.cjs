@@ -5,7 +5,7 @@ const { readHeader, sealedKey, createInspectionContext, ps4Companion } = require
 const { saveFileName, strayNote } = require('./save_names.cjs');
 
 const PREFIX = 'LocalFolder/';
-const TITLE = /(?:^|[^a-z0-9])((?:PPSA|CUSA)\d{5})(?=$|[^a-z0-9])/i;
+const {pathId:gameId} = require('./game_identity.js');
 const TEMPORARY = /(?:\.backup(?:[-.]|$)|\.bak(?:[-.]|$)|\.(?:part|tmp|temp)(?:[-.]|$))/i;
 
 // Function = Local Path
@@ -23,13 +23,7 @@ function saveName(name) {
 }
 
 // Function = Game ID
-function gameId(relative) {
-  for (const name of relative.split('/').reverse()) {
-    const match = TITLE.exec(name);
-    if (match) return match[1].toUpperCase();
-  }
-  return '';
-}
+
 
 class LocalFolderStore extends LocalPcStore {
   constructor({ backupRoot, inspectInputs, inspectArchives, onWarning } = {}) {

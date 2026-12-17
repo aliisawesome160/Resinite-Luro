@@ -30,7 +30,7 @@ const { createAccountReader, createPriorityWindow } = require('./priority_queue.
 const { createStatusReader, createStatusWatch } = require('./garlic_status.cjs');
 const { buildBugReport, summaryText } = require('./bug_report.cjs');
 const i18n = require('./i18n.js');
-const { titleName } = require('./titles.cjs');
+const { titleName, consoleSaves } = require('./titles.cjs');
 const { pairingPrefixPath, existingPairingPrefix, setAsideRefusedPairing, pairingInfo, pairingInfos, forgetPairings, clearPairings } = require('./pairing_store.cjs');
 const { registerSaveEditor, stopSaveJobs, hasActiveSaveJob } = require('./save_editor.cjs');
 const { LocalPcStore } = require('./local_pc.cjs');
@@ -375,7 +375,7 @@ function startDownload(options) {
             send('log', { message: '[pairing] The PS5 refused the saved pairing. It has been forgotten.' });
             continue;
           }
-          if (event.type === 'entries') event.entries = event.entries.filter(e => e.kind === 'save' && require('./luro.cjs').supported(e.title));
+          if (event.type === 'entries') event.entries = consoleSaves(event.entries);
           send(event.type, event);
         } catch {
           send('log', { message: line });
@@ -1152,7 +1152,7 @@ ipcMain.handle('transfer:upload', async (event, options) => {
   const answer = await dialog.showMessageBox(window, {
     type:'warning', title:'Resinite Luro • Confirm transfer', buttons:['Cancel','Send Back To PS5'],
     defaultId:0, cancelId:0, checkboxLabel:'I deleted the old save', checkboxChecked:false,
-    message:(verified.changed.length ? 'Original backup verified. GarlicSaves results matched: '+verified.changed.length+'.' : 'Original and download match.')+' Firmware compatibility is unverified.',
+    message:titleName(verified.record.title)+' ('+verified.record.title+')\n'+(verified.changed.length ? 'Original backup verified. GarlicSaves results matched: '+verified.changed.length+'.' : 'Original and download match.')+' Firmware compatibility is unverified.',
     detail:[
       '1. Confirm a separate, restorable cloud or USB backup. Use only disposable data. Deleting a title may remove every slot.',
       '2. Close the game.',
@@ -1176,6 +1176,40 @@ ipcMain.handle('local:profiles', (_event, assets) => runLocalSaveOperation('prof
 // Function = Storage State
 ipcMain.handle('storage:state', () => withStorage(async paths => ({ ...await pcStore.status(), ...paths, active: true })));
 ipcMain.handle('storage:inventory', storageInventory);
+ipcMain.handle('storage:remove-game',async (event,selection)=>{
+  requireNetworkWindow(event);
+  requireTransferAvailable();
+  const ready=()=>{
+    if(active || downloadSessions.size || hasActiveSaveJob() || updatePending || confirmationPending)
+      throw Error('Finish other transfers, edits and updates first.');
+    if(loadSettings().youtubeMode)throw Error('Turn off Privacy before reviewing local save removal.');
+  };
+  ready();
+  const {id,root}=selection || {};
+  if(typeof root!=='string' || !root || !/^[a-f0-9]{16}\/PPSA\d{5}$/i.test(id))
+    throw Error('Select a downloaded game and account first.');
+  return withStorage(async paths=>{
+    ready();
+    const entry=(await pcStore.inventory()).entries.find(e=>e.id===id);
+    if(!entry)throw Error('Selection changed. Refresh the library.');
+    return require('./local_removal.cjs').remove(paths.libraryRoot,entry,{
+      ready,trash:folder=>shell.trashItem(folder),
+      confirm:async plan=>{
+        const answer=await dialog.showMessageBox(window,{
+          title:'Delete local game data',type:'warning',cancelId:0,defaultId:0,
+          buttons:['Cancel','Move to Recycle Bin'],
+          message:plan.game+' ('+plan.title+')',
+          detail:['Account ending in '+plan.account.slice(-6),
+            'All '+entry.files.length+' library file(s) and '+plan.count+' Luro backup(s) for this game and account across local console profiles will move to the Recycle Bin together.',
+            'Files in the library or backups: '+plan.names.join(', '),
+            'PS5 saves, cloud saves, separate exports and other accounts stay unchanged.'].join('\n\n'),
+          checkboxLabel:'Include all local slots and their Luro backups',checkboxChecked:false
+        });
+        return answer.response===1 && answer.checkboxChecked;
+      }
+    });
+  },id,root);
+});
 
 ipcMain.handle('local:export', async (_event, { assets, entryId, filename, localSource, storageRoot }) => {
   if (active) throw new Error('stop the active transfer before exporting a local save');

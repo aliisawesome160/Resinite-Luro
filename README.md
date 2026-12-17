@@ -1,8 +1,16 @@
 # Resinite Luro
 
-Windows x64 preview 0.6.0 for personal, offline Resident Evil PS5 story saves. Built on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) under GPLv3. See NOTICE.txt and LICENSE.
+Windows x64 preview 0.6.1 for personal, offline Grand Theft Auto VI and Resident Evil PS5 story saves. Built on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) under GPLv3. See NOTICE.txt and LICENSE.
 
-## What's new in 0.6.0
+## What's new in 0.6.1
+
+The console browser now includes Grand Theft Auto VI (PPSA01547) alongside individual Resident Evil titles. The editor and final transfer dialog show the game name and ID. Local imports use an unambiguous title ID from the file path until game metadata is available. If there is no catalog match the game stays unidentified. Identification alone does not verify game compatibility or repair checksums.
+
+### Remove local game data
+
+Select a downloaded game in Save library and use More > Delete local data and backups. Close any open workspace first. Check the game, account and file list. The action covers all slots for this game and account, including original and working copies in Luro Backups across local console profiles. PS5 and cloud data, separate exports and unrelated recovery files remain unchanged. The Recycle Bin item is a single folder named Luro removed followed by the title ID and a random suffix. To recover it, restore that folder, then move its Saves and Luro Backups contents back to their matching paths under Save storage without overwriting newer files.
+
+## Earlier changes in 0.6.0
 
 The Console hub brings PS5 discovery and GarlicSaves access together. Download, Backups, Save library and Send back share the new orange and charcoal interface.
 

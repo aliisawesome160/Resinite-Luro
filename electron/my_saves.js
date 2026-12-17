@@ -5,7 +5,7 @@ for (const id of [
   'mySavesTab', 'mySavesSearch', 'mySavesSearchCount', 'localUserSelect',
   'refreshMySavesBtn', 'decryptExternalBtn', 'encryptExternalBtn', 'selectedSavePanel',
   'selectedSaveName', 'selectedSaveDetails', 'mySaveDecryptBtn', 'mySaveResignBtn', 'mySaveExportBtn',
-  'saveMoreBtn', 'saveMoreOptions', 'decryptExportBtn', 'saveEncryptFileBtn',
+  'saveMoreBtn', 'saveMoreOptions', 'removeLocalGame', 'decryptExportBtn', 'saveEncryptFileBtn',
   'uploadSaveBtn', 'uploadEncryptedBtn', 'workspaceMoreBtn', 'workspaceMoreOptions', 'fileMoreBtn', 'fileMoreOptions',
   'mySaveImportBtn', 'resignDialog', 'resignForm', 'resignAccountSelect', 'resignAccountId', 'confirmResignBtn',
   'resignHeading', 'resignAccountInputLabel', 'resignError', 'resignStatus', 'cancelResignBtn', 'readyResignDialog',
@@ -803,6 +803,7 @@ myControls.mySavesSearch.addEventListener('keydown', (event) => {
 function applyMySaveSelection(save) {
   if (!selectedLocalSave || localSaveKey(selectedLocalSave) !== localSaveKey(save)) resetRegionSelection();
   selectedLocalSave = save;
+  myControls.removeLocalGame.hidden=!save.entry.storage || !/^PPSA[0-9]{5}$/.test(save.entry.title);
   myControls.selectedSavePanel.hidden = false;
   myControls.selectedSaveName.textContent = save.entry.name || save.entry.title;
   const entry = document.createElement('span'); entry.dataset.youtubePrivate = '';
@@ -906,6 +907,7 @@ function saveControlsBlocked() {
 // Function = Editor Controls
 function updateMyFileActions() {
   const blocked = saveControlsBlocked();
+  myControls.removeLocalGame.disabled=blocked || Boolean(decryptedWorkspace);
   myControls.localUserSelect.disabled = blocked;
   myControls.refreshMySavesBtn.disabled = blocked;
   myControls.decryptExternalBtn.disabled = blocked;
@@ -1207,6 +1209,7 @@ function renderEditor(draft, mode, dirty) {
   });
   myControls.fileEditorPanel.hidden = false;
   openSaveDialog(myControls.fileEditorDialog);
+  document.getElementById('editorGameTitle').textContent=window.GameIdentity.fileGame(workspaceDetails,selectedWorkspaceFile.path);
   myControls.editorFileName.textContent = selectedWorkspaceFile.path;
   myControls.editorMode.value = mode;
   myControls.fileEditor.value = draft;
@@ -1726,6 +1729,25 @@ async function uploadCurrentSave() {
   await startUpload(selection);
 }
 
+myControls.removeLocalGame.addEventListener('click',()=>{
+  closeExportMenu();
+  if (!selectedLocalSave?.entry.storage || decryptedWorkspace || saveControlsBlocked())return;
+  const selection={id:selectedLocalSave.entry.id,root:loadedLocalPath};
+  void runMyOperation(async()=>{
+    if(!await window.saveTransfer.removeLocalGame(selection)){
+      myStatus('Deletion cancelled. Local files unchanged.');
+      return;
+    }
+    selectedLocalSave=null;
+    myControls.selectedSavePanel.hidden=true;
+    goToLibraryStep(0);
+    storageInventory=null;
+    mySaves=[];
+    renderMySaves();
+    await refreshMySaves();
+    myStatus('Local game data and Luro backups moved to the Recycle Bin. PS5 and cloud saves unchanged.');
+  });
+});
 myControls.uploadSaveBtn.addEventListener('click', uploadCurrentSave);
 myControls.uploadEncryptedBtn.addEventListener('click', uploadCurrentSave);
 
