@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="cmp_skin.css">
   <link rel="stylesheet" href="youtube_mode.css">
   <script src="youtube_mode.js"></script>
-<link rel="stylesheet" href="luro.css"></head>
+<link rel="stylesheet" href="luro.css"><link rel="stylesheet" href="studio.css"></head>
 <body data-ui-page="console">
   <aside class="sidebar">
     <div class="brand"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><path fill="#ff6736" d="M10 4h24l4 6-9 12H18l9-11H15L6 23H0zM10 25h19l5 10H23l-2-5h-7l-4 5H2z"/></svg><span class="classic-brand" data-i18n-skip>Resinite <strong>Luro</strong></span><span class="cmp-brand cmp-only"><img alt="Spicy Garlic mascot"><span data-i18n-skip>Spicy Garlic<small>GarlicTransfer</small></span></span></div>
@@ -154,7 +154,7 @@
             </div>
           </div>
         </div>
-      <details id="versionNotes" class="card versionNotes"><summary id="homeVersion">What changed</summary><p>Saves now show the game name and title ID in the editor and transfer confirmation. The console browser recognizes Grand Theft Auto VI and individual Resident Evil titles. In Save library, use More to move a game and its local backups to the Recycle Bin.</p></details>
+      <details id="versionNotes" class="card versionNotes"><summary id="homeVersion">What changed</summary><p>Try the new slot picker and pin verified values to cards in the editor. Saves now show the game name and title ID in the editor and transfer confirmation. The console browser recognizes Grand Theft Auto VI and individual Resident Evil titles. In Save library, use More to move a game and its local backups to the Recycle Bin.</p></details>
       </section>
       <section id="vaultPage" class="page" hidden data-i18n-skip>
         <div class="page-header"><div class="eyebrow">LOCAL STORAGE &nbsp; / &nbsp; SHA-256</div><h2>Backups</h2>
@@ -321,7 +321,7 @@
                     <select id="localUserSelect"><option value="">All users</option></select>
                   </label>
                 </div>
-                <div class="button-row local-save-toolbar">
+                <div id="profileStrip" class="studioRail" data-i18n-skip data-youtube-private></div><div class="button-row local-save-toolbar">
                   <button id="chooseSaveStorageBtn" class="secondary" type="button">Save storage…</button>
                   <button id="openLocalFolderBtn" class="secondary" type="button">Open LocalFolder</button>
                   <button id="refreshMySavesBtn" class="secondary" type="button">Refresh</button>
@@ -412,6 +412,7 @@
                 </label>
                 <button id="confirmEncryptBtn" class="btn-primary" type="button">Encrypt now</button>
               </div>
+              <div id="slotStrip" class="studioRail" data-i18n-skip data-youtube-private></div>
               <div class="workspace-grid">
                 <div class="table-wrap workspace-files">
                   <table class="workspace-tree-table" role="treegrid" aria-label="Decrypted save files">
@@ -859,7 +860,7 @@
     </div>
                 <div id="fileEditorPanel" class="file-editor" hidden>
                   <div class="editor-heading">
-                    <div class="fileIdentity"><strong id="editorGameTitle"></strong><span id="editorFileName"></span></div>
+                    <button id="studioSwitch" type="button" hidden data-i18n-skip>Show bytes</button><div class="fileIdentity"><strong id="editorGameTitle"></strong><span id="editorFileName"></span></div>
                     <select id="editorMode" aria-label="Editor mode"><option value="hex">Hex</option><option value="text">Text</option></select>
                   </div>
                   <div class="editor-tools">
@@ -884,6 +885,7 @@
   <button id="valueApply" type="button" disabled>Apply to draft</button>
   <p id="valueMessage" role="status"></p>
 </section>
+                    <section id="studio" hidden data-i18n-skip aria-label="Value cards"></section>
                     <textarea id="fileEditor" spellcheck="false" aria-label="Save file editor"></textarea>
                     <div id="editorScroll" aria-hidden="true" hidden><div id="editorScrollTrack"></div></div>
                   </div>
@@ -1112,7 +1114,7 @@
   <script src="editor_scroll.js"></script>
   <script src="save_inspector.js"></script>
   <script src="game_identity.js"></script>
-  <script src="value_editor.js"></script>
+  <script src="studio.js"></script><script src="value_editor.js"></script>
   <script src="my_saves.js"></script>
   <script src="garlic_stats_view.js"></script>
   <script src="free_queue_view.js"></script>

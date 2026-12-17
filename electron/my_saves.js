@@ -977,6 +977,9 @@ function renderWorkspaceSummary(saves) {
 }
 
 function renderWorkspace() {
+  Studio.slots(decryptedWorkspace, workspaceDetails, file => {
+    if(!saveControlsBlocked()) runMyOperation(() => openWorkspaceFile(file));
+  });
   myControls.workspacePanel.hidden = !decryptedWorkspace;
   const error = workspaceDetails?.batchError;
   myControls.workspaceBatchWarning.hidden = !error;
@@ -1074,6 +1077,7 @@ function queueEditorByteCount() {
 
 // Function = Select Bytes
 function selectEditorBytes(offset, length = 1) {
+  Studio.raw();
   const editor = myControls.fileEditor;
   const range = window.EditorBytes.byteRange(editor.value, myControls.editorMode.value, offset, length);
   if (!range) return;
@@ -2406,9 +2410,11 @@ window.saveEditor.onEvent((event) => {
 // Refresh alternate layout.
 document.addEventListener('cmp-layout-changed', renderMySaves);
 
+Studio.accounts(myControls.localUserSelect);
 const valueTools = window.ValueEditor.mount(document,{
   available:()=>Boolean(selectedWorkspaceFile && !selectedWorkspaceFile.readOnly && myControls.editorMode.value==='hex'),
   blocked:()=>saveControlsBlocked() || myControls.fileEditor.disabled || myControls.saveFileBtn.disabled,
+  file:()=>selectedWorkspaceFile?.path,
   start:()=>editorPageStart, paged:()=>Boolean(pagedEditor),revision:()=>editorRevision,
   bytes:()=>editorBytes('hex'), select:selectEditorBytes,
   write:bytes=>{

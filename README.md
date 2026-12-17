@@ -1,6 +1,12 @@
 # Resinite Luro
 
-Windows x64 preview 0.6.1 for personal, offline Grand Theft Auto VI and Resident Evil PS5 story saves. Built on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) under GPLv3. See NOTICE.txt and LICENSE.
+Windows x64 preview 0.7.0 for personal, offline Grand Theft Auto VI and Resident Evil PS5 story saves. Built on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) under GPLv3. See NOTICE.txt and LICENSE.
+
+## What's new in 0.6.1
+
+In Save library, choose a local account and decrypt your save. The slot strip uses filename hints from the supplied GTA VI example. Check the full path before editing. In Hex mode, search for an integer, verify its offset independently and pin it to a category. Each card reads the current draft. Select a card to edit, review the offset, apply to draft and save changes. Pins are temporary and specific to the open workspace and file. For large files, pins and numeric searches apply to the loaded section only. Use Show bytes to navigate.
+
+Categories are manual labels. There are no verified automatic money, character or inventory mappings. Repeated values can mean unrelated things. Keep a backup.
 
 ## What's new in 0.6.1
 

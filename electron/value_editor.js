@@ -36,20 +36,43 @@
     const current=by('valueCurrent'), next=by('valueNext'), select=by('valueMatches');
     const status=by('valueMessage'), apply=by('valueApply'), preview=by('valuePreview');
     let search;
+    const cards = root.Studio.mount(doc, api, {
+      selection:()=> search && search.revision===api.revision() && select.value!==''
+        ? {offset:Number(select.value),type:type.value,order:order.value} : null,
+      load(pin, value){
+        clear();
+        type.value=pin.type;
+        order.value=pin.order;
+        current.value=String(value);
+        next.value='';
+        search={from:encode(value,pin.type,pin.order),value,revision:api.revision()};
+        select.disabled=false;
+        select.replaceChildren(new Option(hex(pin.offset),pin.offset));
+        status.textContent='Verify the offset before applying.';
+        next.focus();
+      },
+      adjust(n){
+        next.value=String((next.value===''?search.value:Number(next.value))+n);
+        show();
+      }
+    });
     const hex=n=>'0x'+n.toString(16).toUpperCase().padStart(8,'0');
     function clear(){
       select.replaceChildren(new Option('Find a value first',''));
       select.disabled=true;apply.disabled=true;search=null;preview.textContent='';
+      cards.controls();
       status.textContent=api.paged()?'Search covers the loaded section only.':'Check the offset before applying a change.';
     }
     function reset(){
       panel.hidden=!api.available();
+      cards.reset();
       current.value='';next.value='';clear();
     }
     function show(){
       apply.disabled=true;preview.textContent='';
       if(!search || select.value==='')return;
       const offset=Number(select.value);
+      cards.controls();
       if(next.value==='')return;
       try{
         const bytes=encode(next.value,type.value,order.value);
@@ -80,7 +103,8 @@
     find.addEventListener('click',locate);
     select.addEventListener('change',()=>{
       show();
-      if(search && select.value!=='' && !api.blocked())api.select(Number(select.value),search.from.length);
+      cards.controls();
+      if(!cards.active() && search && select.value!=='' && !api.blocked())api.select(Number(select.value),search.from.length);
     });
     apply.addEventListener('click',()=>{
       if(!search || api.blocked() || select.value==='' || !api.available())return;
@@ -90,7 +114,8 @@
         const bytes=change(api.bytes(),offset,search.from,value);
         const summary=preview.textContent;
         api.write(bytes);
-        api.select(offset,value.length);
+        if(!cards.active())api.select(offset,value.length);
+        else cards.refresh();
         clear();
         status.textContent=summary+'. Draft updated. Save changes to keep it.';
       }catch(e){clear();status.textContent=e.message}
