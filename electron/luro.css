@@ -29,3 +29,8 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--primary);outl
 .vaultRow .valid{color:var(--primary)}
 .vaultRow .warning{color:#ffb080}
 @media(max-height:760px){.nav{gap:1px;padding:10px}.nav-item{padding:8px}.luroHero{padding:18px 24px}.page-scroll{padding:16px 22px}}
+.accountLink{display:flex;align-items:center;gap:14px}
+.accountLink>div{flex:1}
+.accountLink h3{color:var(--primary);margin-bottom:6px}
+.accountLink strong{font-size:16px}
+.accountLink p{margin:6px 0 0;color:var(--text-2);font-size:13px;line-height:1.5;max-width:600px}

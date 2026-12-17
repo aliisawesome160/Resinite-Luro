@@ -11,6 +11,10 @@ app.on('browser-window-created',(e,w)=>{
     await new Promise(r=>setTimeout(r,350))
     if(page==='console'||page==='vault')fs.writeFileSync('.luro-smoke/'+page+'.png',(await w.webContents.capturePage()).resize({width:900}).toPNG())
    }
+   const {safeStorage}=require('electron');
+   if(safeStorage.decryptString(safeStorage.encryptString('test-sample'))!=='test-sample')throw Error('Windows encryption test failed');
+   console.log('Windows protected storage passed');
+   console.log('Sign-in available',await w.webContents.executeJavaScript("!document.getElementById('linkStart').disabled"));
    app.exit(0)
   }catch(err){console.error(err);app.exit(1)}
  },1800))

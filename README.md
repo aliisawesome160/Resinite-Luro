@@ -1,8 +1,10 @@
 # Resinite Luro
 
-Windows x64 preview 0.2.0 for personal, offline Resident Evil PS5 story saves. Built on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) under GPLv3. See NOTICE.txt and LICENSE.
+Windows x64 preview 0.3.0 for personal, offline Resident Evil PS5 story saves. Built on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) under GPLv3. See NOTICE.txt and LICENSE.
 
 ## What's new
+
+Connect GarlicSaves directly on the Connect screen. Sign in in your browser, check the displayed code, then approve Resinite Luro. Windows encrypts the installation credential. Disconnect this PC clears the local credential. Revoke access on GarlicSaves separately. Existing users should authorize again.
 
 The Backups page checks the original and working copy independently. A disconnected launcher no longer crashes the app on a broken output pipe. A lost backend ends the affected transfer without retrying.
 
@@ -16,8 +18,8 @@ Keep a separate, restorable backup. Deleting a title can remove every slot. Do n
 
 ## Workflow
 
-1. Run the unsigned Windows installer and choose a destination.
-2. In Settings, review the remote service and save location. Connect a PS5 on your network and close the game.
+1. Run the unsigned Windows installer and choose an empty, dedicated folder. Uninstalling removes the application folder. Never install into a source, backup or download directory.
+2. Select Connect GarlicSaves. After approval, review the save location in Settings. Connect a PS5 on your network and close the game.
 3. Browse Download and choose your user and game. Luro Backups stores separate original and working copies plus a SHA-256 receipt. Finish and reboot the console.
 4. Only unchanged downloads can pass the upload check. Choose the same console, owner and one downloaded title. Verify the backup before considering any deletion. Cancel if anything differs.
 5. If transfer fails, keep the local copies and restore the independent backup through the console before playing. Do not automatically retry.

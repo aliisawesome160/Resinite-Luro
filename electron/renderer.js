@@ -1099,6 +1099,7 @@ function offerDownloadedAccounts() {
 }
 
 async function browseSaves(forUpload = false) {
+  if(!controls.installationId.value) return showAuthorizationRequired();
   if (transferStartLocked()) return;
   if (!forUpload && browseSessionActive) {
     status(uiText('The download session is already open. Select saves from the browser.'));
@@ -1201,6 +1202,7 @@ async function confirmUploadForAnotherAccount(saves, user) {
 }
 
 async function startUploadSource() {
+  if(!controls.installationId.value) return showAuthorizationRequired();
   if (transferStartLocked()) return;
   if (targetIdentityChanged) { status(uiText('Choose the OFW console again before starting a transfer.')); return; }
   const selectedUser = controls.userSelect.selectedOptions[0];
@@ -1603,7 +1605,20 @@ controls.manualConnectBtn.addEventListener('click', async () => {
 });
 
 let deviceAuthorizationPending = false;
-const authorizationDescriptionDefault = uiText('Remote oracle and online save tools require an authorized GarlicTransfer installation. Authorize this app with your GarlicSaves account to continue.');
+const authorizationDescriptionDefault = uiText('Sign in to GarlicSaves in your browser and approve Resinite Luro. Online processing can share your saves with volunteer workers.');
+byId('linkStart').onclick = () => {
+  showAuthorizationRequired();
+  controls.authorizationNowBtn.click();
+};
+byId('linkForget').onclick = async () => {
+  if (!await confirmAction('Remove the saved GarlicSaves credential from this PC? This does not revoke it on the website.')) return;
+  try {
+    await window.saveTransfer.forgetAuthorization();
+    await loadSettings();
+    controls.deviceAuthStatus.textContent = 'Disconnected on this PC.';
+  } catch { status('Finish your current operation before disconnecting.'); }
+};
+controls.authorizationModal.addEventListener('cancel',()=>{if(deviceAuthorizationPending) void window.saveTransfer.cancelAuthorization()});
 function hideDeviceAuthFallback() {
   controls.deviceAuthFallback.hidden = true;
 }
@@ -1616,12 +1631,11 @@ function showAuthorizationRequired() {
   }
   if (!controls.authorizationModal.open) controls.authorizationModal.showModal();
 }
-controls.authorizationCancelBtn.addEventListener('click', () => controls.authorizationModal.close());
+controls.authorizationCancelBtn.addEventListener('click', () => { if(deviceAuthorizationPending) void window.saveTransfer.cancelAuthorization(); controls.authorizationModal.close(); });
 controls.authorizationNowBtn.addEventListener('click', () => {
   controls.authorizationDescription.textContent = uiText('Authorize in your browser. Keep this window open while you approve the request.');
   controls.authorizationNowBtn.disabled = true;
   controls.authorizationNowBtn.textContent = uiText('Waiting for approval…');
-  showPage('settings');
   controls.authorizeDeviceBtn.click();
 });
 async function copyAuthorizationLink(input, button) {
@@ -1675,11 +1689,15 @@ controls.authorizeDeviceBtn.addEventListener('click', async () => {
     await loadSettings();
     controls.deviceAuthStatus.textContent = uiText`Authorized${result.authorizedUser ? uiText` as ${result.authorizedUser}` : ''}. This installation has its own credential.`;
     controls.authorizationModal.close();
+    status('GarlicSaves connected. Choose your PS5 to continue.');
   } catch (error) {
     const message = uiText(String(error.message || error).replace(/^Error invoking remote method ['"]device:authorize['"]: (?:Error: )?/, ''));
     controls.deviceAuthStatus.textContent = uiText`Authorization failed: ${message}`;
     if (controls.authorizationModal.open) controls.authorizationDescription.textContent = uiText`Authorization failed: ${message}`;
   } finally {
+    controls.authorizationFallback.hidden = true;
+    controls.authorizationUrl.value = controls.deviceAuthUrl.value = '';
+    controls.authorizationCode.textContent = controls.deviceAuthCode.textContent = '';
     deviceAuthorizationPending = false;
     controls.authorizeDeviceBtn.disabled = false;
     controls.settingsSave.disabled = accountClosing;
@@ -1894,6 +1912,11 @@ async function loadSettings() {
   applyConsoleProfile();
   await skinAppearance.reload(settings.uiLayout);
   updateOracleMode();
+  const linked = Boolean(settings.installationId && settings.workerKey);
+  byId('linkState').textContent = linked ? 'Authorization saved on this PC' : 'Sign in to transfer saves';
+  byId('linkStart').disabled = false;
+  byId('linkStart').textContent = linked ? 'Reconnect' : 'Connect GarlicSaves';
+  byId('linkForget').hidden = !linked;
   if (settings.installationId) {
     controls.deviceAuthStatus.textContent = uiText`Authorized${settings.authorizedUser ? uiText` as ${settings.authorizedUser}` : ''}. This installation has its own credential.`;
   }

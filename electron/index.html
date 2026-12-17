@@ -100,6 +100,12 @@
  </div>
         </div>
 
+        <section class="card accountLink" data-i18n-skip>
+          <div><h3>GarlicSaves</h3><strong id="linkState" role="status">Checking this PC…</strong>
+          <p>Sign in through your browser. Remote processing can send saves to GarlicSaves and its volunteer workers.</p></div>
+          <button type="button" id="linkStart" class="btn-primary" disabled>Connect GarlicSaves</button>
+          <button type="button" id="linkForget" hidden>Disconnect this PC</button>
+        </section>
         <div id="consoleDiscoveryCard" class="card">
           <div class="console-locator-heading">
             <h3>Consoles on your network</h3>
@@ -494,28 +500,20 @@
         </div>
 
         <div class="card">
-          <h3>Oracle</h3>
-          <label class="jb-firmware-setting">Maximum JB firmware
-            <input id="jbFirmwareLimit" value="13.60" inputmode="decimal" spellcheck="false" placeholder="13.60" aria-describedby="jbFirmwareHint">
-          </label>
-          <p id="jbFirmwareHint" class="card-hint">PS5 firmware at or below this version can be selected as JB. Update this limit when a newer firmware is supported.</p>
-          <label class="checkbox"><input id="useRemoteOracle" type="checkbox" checked disabled> Remote service required in this preview. Local deployment unavailable.</label>
-          <p class="card-hint">Volunteer-run workers derive your save encryption keys. Authorize each installation with your own GarlicSaves account.</p>
-          <p class="card-hint">This choice also applies to Encrypt, Decrypt and Resign. Turn it off to use your jailbroken PS5 at the local oracle IP.</p>
-          <div class="settings-grid">
-            <label>Server URL<input id="serverUrl" value="https://garlicsaves.com" spellcheck="false"></label>
-            <label>Server key<input id="workerKey" type="password" placeholder="Authorize this installation or enter your own key" spellcheck="false"></label>
-            <label>Local oracle IP (when remote is off)<input id="oracleHost" value="" disabled spellcheck="false"></label>
+          <h3>GarlicSaves account</h3>
+          <p class="card-hint">Approve this installation at garlicsaves.com. Windows encrypts the saved credential for your account.</p>
+          <div hidden>
+            <input id="jbFirmwareLimit" value="13.60"><p id="jbFirmwareHint"></p>
+            <input id="useRemoteOracle" type="checkbox" checked disabled>
+            <input id="serverUrl" readonly value="https://garlicsaves.com">
+            <input id="workerKey" type="password" readonly>
+            <input id="oracleHost" disabled>
+            <button id="localOracleSetupBtn" type="button"></button><p id="localOracleHint"></p>
           </div>
-          <div class="settings-actions">
-            <button id="localOracleSetupBtn" type="button">Set up a jailbroken PS5…</button>
-            <span class="card-hint">Makes the transfer keys without GarlicSaves.</span>
-          </div>
-          <p id="localOracleHint" class="card-hint local-oracle-hint" hidden>Keys now come from GarlicWorker on your jailbroken PS5 at the local oracle IP (port 9022). Without one, or if pairing stops with "closed the connection without keys", turn Use remote oracle back on.</p>
           <input id="installationId" type="hidden">
           <input id="authorizedUser" type="hidden">
           <div class="settings-actions">
-            <button id="authorizeDeviceBtn" type="button">Authorize this installation</button>
+            <button id="authorizeDeviceBtn" type="button">Sign in with GarlicSaves</button>
             <p id="deviceAuthStatus" class="card-hint" role="status" aria-live="polite">Authorization opens GarlicSaves in your browser.</p>
           </div>
           <div id="deviceAuthFallback" class="device-auth-fallback" hidden>
@@ -1072,7 +1070,7 @@
     <button id="uploadModalCloseBtn" type="button">Close instructions</button>
   </dialog>
   <dialog id="authorizationModal" class="modal" aria-labelledby="authorizationHeading" aria-describedby="authorizationDescription">
-    <h2 id="authorizationHeading">Authorize the app first!</h2>
+    <h2 id="authorizationHeading">Connect GarlicSaves</h2>
     <p id="authorizationDescription">Remote oracle and online save tools require an authorized GarlicTransfer installation. Authorize this app with your GarlicSaves account to continue.</p>
     <div id="authorizationFallback" class="device-auth-fallback" hidden>
       <p>Authorize in your browser. If your browser doesn't open, copy this into the browser to authorize:</p>

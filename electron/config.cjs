@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { app } = require('electron');
+const { app, safeStorage } = require('electron');
 const { defaultDownloads } = require('./paths.cjs');
 const { DEFAULT_JB_FIRMWARE, normalizeFirmwareLimit } = require('./console_info.js');
 const { normalizeProxyUrl } = require('./proxy.cjs');
@@ -10,6 +10,16 @@ require('./locales/zh-CN.js');
 const configPath = app.isPackaged
   ? path.join(app.getPath('userData'), 'config.ini')
   : path.join(__dirname, '..', 'config.ini');
+function protect(key) {
+  if (!key) return '';
+  if (!safeStorage.isEncryptionAvailable()) throw Error('Windows credential encryption unavailable. No credential saved.');
+  return 'protected:' + safeStorage.encryptString(key).toString('base64');
+}
+function reveal(value) {
+  if (!value.startsWith('protected:')) return '';
+  try { return safeStorage.decryptString(Buffer.from(value.slice(10),'base64')); }
+  catch { return ''; }
+}
 const fields = [
   'useRemoteOracle', 'serverUrl', 'proxyUrl', 'workerKey', 'workerKeyRevision', 'oracleHost', 'oraclePort',
   'interface', 'hardware', 'output', 'metadata', 'assets',
@@ -68,15 +78,14 @@ function loadSettings() {
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
   }
-  const storedWorkerKey = String(stored.workerKey || '').trim();
+  const storedWorkerKey = reveal(String(stored.workerKey || '').trim());
   const storedWorkerKeyRevision = Number(stored.workerKeyRevision || 0);
   const hasCurrentWorkerKey = storedWorkerKeyRevision === defaults.workerKeyRevision && storedWorkerKey;
   return {
     ...defaults,
     ...stored,
-    useRemoteOracle: stored.useRemoteOracle
-      ? stored.useRemoteOracle === 'true'
-      : defaults.useRemoteOracle,
+    useRemoteOracle: true,
+    serverUrl: defaults.serverUrl,
     workerKeyRevision: defaults.workerKeyRevision,
     workerKey: hasCurrentWorkerKey ? storedWorkerKey : defaults.workerKey,
     installationId: hasCurrentWorkerKey ? stored.installationId || '' : '',
@@ -106,7 +115,9 @@ function saveSettings(settings) {
   if (!limit) throw new Error(`Enter the JB firmware limit as major.minor, for example ${DEFAULT_JB_FIRMWARE}.`);
   const lines = ['; GarlicTransfer settings'];
   for (const field of fields) {
-    const value = field === 'uiLayout' ? (/^[a-z][a-z0-9-]{0,63}$/.test(settings[field] || '') ? settings[field] : 'classic')
+    const value = field === 'workerKey' ? protect(settings.workerKey)
+      : field === 'serverUrl' ? defaults.serverUrl
+      : field === 'uiLayout' ? (/^[a-z][a-z0-9-]{0,63}$/.test(settings[field] || '') ? settings[field] : 'classic')
       : field === 'uiLanguage' ? i18n.preference(settings[field])
       : field === 'workerKeyRevision' ? defaults.workerKeyRevision
       : field === 'preferIpv6' ? defaults.preferIpv6
@@ -114,7 +125,8 @@ function saveSettings(settings) {
       : field === 'rememberPairing' ? rememberPairing
       : field === 'youtubeMode' ? youtubeMode
       : field === 'proxyUrl' ? proxyUrl
-      : field === 'useRemoteOracle' ? Boolean(settings[field]) : field === 'jbFirmwareLimit' ? limit : settings[field];
+      : field === 'useRemoteOracle' ? true : field === 'jbFirmwareLimit' ? limit : settings[field];
+    if (/[\r\n]/.test(String(value ?? ''))) throw Error('Settings must be single lines.');
     lines.push(`${field}=${value ?? ''}`);
   }
   fs.writeFileSync(configPath, `${lines.join('\n')}\n`, { mode: 0o600 });

@@ -32,6 +32,8 @@ contextBridge.exposeInMainWorld('saveAccounts', {
 });
 
 contextBridge.exposeInMainWorld('saveTransfer', {
+  cancelAuthorization:()=>ipcRenderer.invoke('device:cancel'),
+  forgetAuthorization:()=>ipcRenderer.invoke('device:forget'),
   appearanceReady: () => ipcRenderer.send('app:appearance-ready'),
   confirm: (message) => ipcRenderer.invoke('app:confirm', message),
   garlicStatus: (force = false) => ipcRenderer.invoke('garlic:status', { force }),

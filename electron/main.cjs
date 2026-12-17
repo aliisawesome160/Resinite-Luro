@@ -53,6 +53,7 @@ let networkChangePending = false;
 let oracleRelay = null;
 let confirmationPending = false;
 let deviceAuthorizationPending = false;
+let authController;
 const localPcRoot = path.join(app.getPath('userData'), 'local-pc');
 const accountStore = new AccountStore(path.join(app.getPath('userData'), 'account-list.json'));
 const pcStore = new LocalPcStore({
@@ -207,8 +208,10 @@ function stopOracle() {
 }
 
 async function ensureOracle(options, session) {
+  const stored = loadSettings();
+  Object.assign(options,{useRemoteOracle:true,serverUrl:stored.serverUrl,workerKey:stored.workerKey});
   if (options.useRemoteOracle) {
-    if (!options.workerKey) {
+    if (!options.workerKey || !stored.installationId) {
       if (window && !window.isDestroyed()) window.webContents.send('device:event', { type: 'required' });
       throw new Error('Authorize the app first!');
     }
@@ -1378,17 +1381,28 @@ ipcMain.handle('history:clear', () => {
   transferHistory.clear();
   return true;
 });
-ipcMain.handle('device:authorize', async (_event, options) => {
+ipcMain.handle('device:cancel', event => {
+  requireNetworkWindow(event);
+  authController?.abort();
+});
+ipcMain.handle('device:forget', event => {
+  requireNetworkWindow(event);
+  if (deviceAuthorizationPending || active || hasActiveSaveJob()) throw Error('Finish the current operation first.');
+  saveSettings({...loadSettings(),workerKey:'',installationId:'',authorizedUser:''});
+});
+ipcMain.handle('device:authorize', async (event, options) => {
+  requireNetworkWindow(event);
   if (deviceAuthorizationPending) throw new Error('Installation authorization is already in progress');
   const settings = loadSettings();
-  const serverUrl = String(options?.serverUrl || settings.serverUrl);
+  const serverUrl = 'https://garlicsaves.com';
   const proxyUrl = normalizeProxyUrl(options?.proxyUrl ?? settings.proxyUrl);
   deviceAuthorizationPending = true;
+  authController = new AbortController();
   try {
     const result = await authorizeDevice({
       serverUrl,
       proxyUrl,
-      name: settings.uploadDisplayName || 'GarlicTransfer installation',
+      name: 'Resinite Luro', signal: authController.signal,
       onPending: detail => {
         if (window && !window.isDestroyed()) window.webContents.send('device:event', { type: 'pending', ...detail });
       },
@@ -1399,9 +1413,11 @@ ipcMain.handle('device:authorize', async (_event, options) => {
         send('log', { message: `[authorization] Could not open the default browser${code ? ` (${code})` : ''}. Copy the authorization link into a browser to continue.` });
       },
     });
+    authController.signal.throwIfAborted();
     saveSettings({ ...loadSettings(), serverUrl, proxyUrl, ...result });
     return { installationId: result.installationId, authorizedUser: result.authorizedUser };
   } finally {
+    authController = undefined;
     deviceAuthorizationPending = false;
   }
 });
@@ -1476,7 +1492,7 @@ ipcMain.handle('settings:set', (_event, settings) => {
   if (storageChanged && (active || hasActiveSaveJob() || storageOperations)) {
     throw new Error('Finish the current transfer or save operation before changing Save storage.');
   }
-  const updated = { ...settings };
+  const updated = { ...settings, workerKey:previous.workerKey, authorizedUser:previous.authorizedUser, installationId:previous.installationId };
   if (typeof previous?.useRemoteOracle === 'boolean') updated.useRemoteOracle = previous.useRemoteOracle;
   if (typeof previous?.youtubeMode === 'boolean') updated.youtubeMode = previous.youtubeMode;
   saveSettings(updated);

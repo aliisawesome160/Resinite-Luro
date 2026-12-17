@@ -2,7 +2,7 @@ const { fetchRemote } = require('./proxy.cjs');
 
 function apiOrigin(serverUrl) {
   const origin = String(serverUrl || '').trim().replace(/\/+$/, '');
-  if (!/^https?:\/\//i.test(origin)) throw new Error('Enter a valid GarlicSaves server URL in Settings');
+  if (origin !== 'https://garlicsaves.com') throw Error('Use the official GarlicSaves service.');
   return origin;
 }
 
@@ -24,11 +24,12 @@ async function authorizeDevice({
   onBrowserOpenFailed,
   fetchImpl = (url, options) => fetchRemote(url, options, proxyUrl),
   sleep = ms => new Promise(resolve => setTimeout(resolve, ms)),
+  signal,
   timeoutMs = 10 * 60 * 1000,
 }) {
   const origin = apiOrigin(serverUrl);
   const createdResponse = await fetchImpl(`${origin}/api/v1/device/code`, {
-    method: 'POST',
+    method: 'POST', redirect:'error', signal:AbortSignal.any([AbortSignal.timeout(20000), ...(signal ? [signal] : [])]),
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ name: String(name).slice(0, 64) }),
   });
@@ -38,7 +39,7 @@ async function authorizeDevice({
     throw new Error('GarlicSaves returned an incomplete authorization request');
   }
   const verificationUrl = new URL(created.verification_uri);
-  if (!['http:', 'https:'].includes(verificationUrl.protocol)) {
+  if (verificationUrl.origin !== origin || verificationUrl.username || verificationUrl.password) {
     throw new Error('GarlicSaves returned an unsafe authorization URL');
   }
   const pending = {
@@ -56,18 +57,20 @@ async function authorizeDevice({
     }
   }
 
-  const deadline = Date.now() + timeoutMs;
+  const deadline = Date.now() + Math.min(timeoutMs, (Number(created.expires_in) || 600) * 1000);
   const interval = Math.max(3000, Number(created.interval || 3) * 1000);
   while (Date.now() < deadline) {
-    await sleep(interval);
+    await sleep(Math.min(interval, deadline - Date.now()));
+    signal?.throwIfAborted();
+    if (Date.now() >= deadline) break;
     const response = await fetchImpl(`${origin}/api/v1/device/token`, {
-      method: 'POST',
+      method: 'POST', redirect:'error', signal:AbortSignal.any([AbortSignal.timeout(20000), ...(signal ? [signal] : [])]),
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ device_code: created.device_code }),
     });
+    if (response.status === 429) continue;
     const result = await responseJson(response);
     if (response.status === 202 && result.status === 'authorization_pending') continue;
-    if (response.status === 429) continue;
     if (!response.ok) throw new Error(result.error || 'Installation authorization failed');
     if (result.status !== 'authorized' || !result.worker_key || !result.installation_id) {
       throw new Error('GarlicSaves returned incomplete installation credentials');
