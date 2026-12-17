@@ -164,3 +164,8 @@ contextBridge.exposeInMainWorld('saveEditor', {
     return () => ipcRenderer.removeListener('save-editor:event', listener);
   },
 });
+contextBridge.exposeInMainWorld('luroVault',{
+  list:()=>ipcRenderer.invoke('luro:backups','list'),
+  check:id=>ipcRenderer.invoke('luro:backups','check',id),
+  open:id=>ipcRenderer.invoke('luro:backups','open',id)
+});

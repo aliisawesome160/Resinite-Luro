@@ -1,6 +1,12 @@
 # Resinite Luro
 
-Windows x64 preview 0.1.0 for personal, offline Resident Evil PS5 story saves. Built on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) under GPLv3. See NOTICE.txt and LICENSE.
+Windows x64 preview 0.2.0 for personal, offline Resident Evil PS5 story saves. Built on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) under GPLv3. See NOTICE.txt and LICENSE.
+
+## What's new
+
+The Backups page checks the original and working copy independently. A disconnected launcher no longer crashes the app on a broken output pipe. A lost backend ends the affected transfer without retrying.
+
+![Connect screen](docs/connect.png)
 
 ## Preview limits
 
@@ -21,3 +27,4 @@ Keep a separate, restorable backup. Deleting a title can remove every slot. Do n
 See BUILD.txt for packaging and the synthetic fixture. Keep credentials, game files and install artifacts outside Git. Publish the installer separately as a release asset.
 
 The source includes the PlayStation-Titles data and its MIT notice. Save Garage informed the workflow. No Save Garage or ree-save-editor code was bundled.
+

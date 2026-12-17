@@ -1,3 +1,6 @@
+const {guardOutput,watchBackend}=require('./pipes.cjs');
+guardOutput(process.stdout);
+guardOutput(process.stderr);
 const { loadSkins, getSkinMascot, getSkinTheme, resolveSkinAsset, externalSkinsFolder } = require('./skins.cjs');
 const { registerSkinScheme, registerSkinHandler } = require('./skin_protocol.cjs');
 const { resolveMetadata, readManifestEntry, localSaveFile, consoleManifest } = require('./download_layout.cjs');
@@ -342,6 +345,7 @@ function startDownload(options) {
       env: environment,
     });
     session.process = child;
+    watchBackend(session, finish);
     let buffer = '';
     child.stdout.on('data', (chunk) => {
       buffer += chunk;
@@ -392,7 +396,7 @@ function startDownload(options) {
         finish(undefined, session);
       }
     });
-    child.stdin.on?.('error', error => finish(error, session));
+
     child.stdin.write(`${JSON.stringify(options)}\n`);
   })().catch((error) => {
     if (!session.process) releaseDownloadSession(session);
@@ -433,6 +437,7 @@ function startPairing(options) {
       env: environment,
     });
     session.process = child;
+    watchBackend(session, finish);
     child.stdin.end(`${JSON.stringify({
       ps5Ip: options.clientHost,
       hostId: options.hostId,
@@ -795,6 +800,7 @@ function startUpload(options) {
     }
     const child = spawn(command, args, { cwd: workDir, env: environment });
     session.process = child;
+    watchBackend(session, finish);
     let buffer = '';
     child.stdout.on('data', (chunk) => {
       buffer += chunk;
@@ -1539,4 +1545,19 @@ ipcMain.handle('skins:open', async () => {
   const folder = skinsFolder(); fs.mkdirSync(folder, { recursive: true });
   const error = await shell.openPath(folder); if (error) throw new Error(error);
   return folder;
+});
+
+const luroVault = require('./luro_backups.cjs');
+ipcMain.handle('luro:backups',async (event, action, id)=>{
+  requireNetworkWindow(event);
+  const items=await luroVault.scan(configuredStorageRoot());
+  if(action==='list') return items.map(({id,title,date})=>({id,title,date,game:titleName(title)}));
+  const selected=items.find(item=>item.id===id);
+  if(!selected) throw Error('Refresh backups and try again.');
+  if(action==='check') return luroVault.verifyBackup(selected);
+  if(action==='open' && !loadSettings().youtubeMode){
+    if(await shell.openPath(selected.dir)) throw Error('Folder unavailable');
+    return true;
+  }
+  throw Error('Unavailable in privacy mode.');
 });

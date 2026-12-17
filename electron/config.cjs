@@ -39,7 +39,7 @@ const defaults = {
   preferIpv6: 'auto',
   rememberPairing: true,
   uploadDisplayName: 'Resinite Luro',
-  uiLayout: 'chill',
+  uiLayout: 'classic',
   jbFirmwareLimit: DEFAULT_JB_FIRMWARE,
   uiLanguage: 'auto',
   installationId: '',
@@ -87,7 +87,7 @@ function loadSettings() {
     sourcePort: Number(stored.sourcePort || defaults.sourcePort),
     dataPort: Number(stored.dataPort || defaults.dataPort),
     discoveryPort: Number(stored.discoveryPort || defaults.discoveryPort),
-    uiLayout: /^[a-z][a-z0-9-]{0,63}$/.test(stored.uiLayout || '') ? stored.uiLayout : 'chill',
+    uiLayout: /^[a-z][a-z0-9-]{0,63}$/.test(stored.uiLayout || '') ? stored.uiLayout : 'classic',
     uiLanguage: i18n.preference(stored.uiLanguage),
     preferIpv6: defaults.preferIpv6,
     rememberPairing: stored.rememberPairing !== 'false',
@@ -106,7 +106,7 @@ function saveSettings(settings) {
   if (!limit) throw new Error(`Enter the JB firmware limit as major.minor, for example ${DEFAULT_JB_FIRMWARE}.`);
   const lines = ['; GarlicTransfer settings'];
   for (const field of fields) {
-    const value = field === 'uiLayout' ? (/^[a-z][a-z0-9-]{0,63}$/.test(settings[field] || '') ? settings[field] : 'chill')
+    const value = field === 'uiLayout' ? (/^[a-z][a-z0-9-]{0,63}$/.test(settings[field] || '') ? settings[field] : 'classic')
       : field === 'uiLanguage' ? i18n.preference(settings[field])
       : field === 'workerKeyRevision' ? defaults.workerKeyRevision
       : field === 'preferIpv6' ? defaults.preferIpv6

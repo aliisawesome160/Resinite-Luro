@@ -1,7 +1,8 @@
-Resinite Luro 0.1.0 - Windows preview, 2026-12-17
+Resinite Luro 0.2.0 - Windows preview, 2026-12-17
 Based on GarlicTransfer by earthonion and contributors, GPL-3.0.
 https://github.com/earthonion/GarlicTransfer/tree/968de69b86ed09b6032baa88b85f259e7ed1e7df
 Changes include Windows packaging, branding, PS5 title filtering, snapshot verification and restricted upload.
 Title data by andshrew (MIT), see data/PlayStation-Titles-LICENSE.txt.
 Workflow reference: NotHGM/save-garage. Format reference: kvasszn/ree-save-editor. Neither editor is included.
 The local console payload is excluded. No keys or user configuration are included.
+

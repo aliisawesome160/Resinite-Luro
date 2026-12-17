@@ -9,15 +9,16 @@
   <link rel="stylesheet" href="cmp_skin.css">
   <link rel="stylesheet" href="youtube_mode.css">
   <script src="youtube_mode.js"></script>
-</head>
+<link rel="stylesheet" href="luro.css"></head>
 <body data-ui-page="console">
   <aside class="sidebar">
     <div class="brand"><span class="classic-brand" data-i18n-skip>Resinite <strong>Luro</strong></span><span class="cmp-brand cmp-only"><img alt="Spicy Garlic mascot"><span data-i18n-skip>Spicy Garlic<small>GarlicTransfer</small></span></span></div>
     <nav class="nav">
-      <button class="nav-item active" data-page="console" type="button">Console</button>
+      <button class="nav-item active" data-page="console" type="button">Connect</button>
       <button class="nav-item" data-page="download" type="button">Download</button>
-      <button class="nav-item" data-page="upload" type="button">Upload</button>
-      <button class="nav-item" data-page="library" type="button">Library</button>
+      <button class="nav-item" data-page="vault" type="button">Backups</button>
+      <button class="nav-item" data-page="library" type="button">Save library</button>
+      <button class="nav-item" data-page="upload" type="button">Send back</button>
       <button class="nav-item" data-page="history" type="button">History</button>
       <button id="themeCryptoNav" class="nav-item" data-page="crypto" data-layout-theme-only type="button" hidden>Encrypt / Decrypt</button>
       <button id="cmpCryptoNav" class="cmp-nav-btn cmp-only" type="button">Encrypt / Decrypt</button>
@@ -88,31 +89,34 @@
       <!-- ═══ Console ═══ -->
       <section id="consolePage" class="page">
         <div class="page-header">
-          <div class="luro-intro" data-i18n-skip><small>RESINITE LURO &nbsp; / &nbsp; PS5 &nbsp; • &nbsp; PREVIEW 01</small>
-<h2>Resident Evil saves</h2>
-<p>Connect your console, then browse Download with the game closed. Each download creates an original and a working copy under Luro Backups in your save folder.</p>
-<p>Only unchanged downloads can return to the same PS5. Requiem edits and firmware compatibility are unverified. Keep a separate backup. Remote processing shares data with an external service.</p>
-<small>Powered by GarlicTransfer • earthonion • GPLv3</small></div><h2>Connect your PS5</h2>
-          <p class="page-desc">Find PlayStations and choose your JB helper and source or receiving PS5.</p>
+          <div class="luroHero" data-i18n-skip>
+ <div class="eyebrow">RESIDENT EVIL &nbsp; / &nbsp; PS5</div>
+ <h2>Connect your PS5</h2>
+ <p>Close the game and leave your PS5 on the home screen. Connect both devices to the same network.</p>
+ <button type="button" data-route="download">Go to downloads &nbsp; →</button>
+ <svg viewBox="0 0 320 180" aria-hidden="true">
+ <g transform="translate(146 88)" fill="none" stroke="currentColor"><circle r="73" stroke-dasharray="1 6" stroke-width="5"/><circle r="61" opacity=".38"/><path d="M-126 0H126M0 -84V84" opacity=".25"/>
+ <g transform="translate(-37 -46)"><path fill="#142d32" d="M0 0L67 9L81 0Q68 43 75 88L56 98L6 86Q15 42 0 0Z"/><path fill="#09191c" d="M60 12L75 4Q60 47 69 87L56 94Z"/><path d="M67 9Q53 51 56 98M9 36L57 45M72 39L80 35M62 66L62 71M62 77L62 80"/><path d="M62 18L59 40" stroke="#e0fff7" stroke-width="2"/></g></g></svg>
+ </div>
         </div>
 
         <div id="consoleDiscoveryCard" class="card">
           <div class="console-locator-heading">
-            <h3>Find PlayStations</h3>
-            <button id="discoverBtn" class="btn-primary" type="button">Find PlayStations</button>
+            <h3>Consoles on your network</h3>
+            <button id="discoverBtn" class="btn-primary" type="button">Scan network</button>
           </div>
-          <p class="card-hint">Choose JB for your jailbroken helper, or OFW for the PS5 you transfer saves from or to.</p>
+          <p class="card-hint">Select your PS5 in the last column. Firmware compatibility is unverified.</p>
           <p id="consolePairingHint" class="card-hint">Right-click Paired in the Pairing column to forget that PS5's pairing.</p>
           <select id="consoleSelect" hidden aria-hidden="true" tabindex="-1"><option value="">Choose an OFW PS5</option></select>
           <div class="table-wrap console-locator-table" role="region" aria-label="PlayStations on the network" tabindex="0">
             <table>
-              <thead><tr><th scope="col">Console name</th><th scope="col">Type</th><th scope="col">IPv4 address</th><th scope="col">Firmware</th><th scope="col">Console ID</th><th scope="col">Pairing</th><th scope="col">JB</th><th scope="col">OFW</th></tr></thead>
+              <thead><tr><th scope="col">Console name</th><th scope="col">Type</th><th scope="col">IPv4 address</th><th scope="col">Firmware</th><th scope="col">Console ID</th><th scope="col">Pairing</th><th scope="col">JB</th><th scope="col">Select</th></tr></thead>
               <tbody id="consoleLocatorRows"></tbody>
             </table>
           </div>
           <div id="consoleTargetGroup" class="console-target-group console-locator-current">
             <label><span id="transferConsoleLabel">Source/Receiving PS5</span>
-              <input id="transferConsoleHost" readonly spellcheck="false" placeholder="Choose OFW in the list">
+              <input id="transferConsoleHost" readonly spellcheck="false" placeholder="Select a PS5 above">
             </label>
             <div id="consoleNetwork" class="console-network" hidden>
               <div class="network-actions">
@@ -156,11 +160,18 @@
         </div>
       </section>
 
+      <section id="vaultPage" class="page" hidden data-i18n-skip>
+        <div class="page-header"><div class="eyebrow">LOCAL STORAGE &nbsp; / &nbsp; SHA-256</div><h2>Backups</h2>
+        <p class="page-desc">Check the original and working copy against the receipt saved during download.</p></div>
+        <div class="vaultBar"><span id="vaultNote" role="status"></span><button id="vaultRefresh">Refresh</button><button class="btn-primary" data-route="download">Download saves</button></div>
+        <div id="vaultItems"></div>
+        <div class="card"><h3>Before you send a save back</h3><p class="page-desc">Keep an independent console backup. A matching hash confirms file integrity only. This preview accepts unchanged downloads for the original console and owner.</p></div>
+      </section>
       <!-- ═══ Download ═══ -->
       <section id="downloadPage" class="page" hidden>
         <div class="page-header">
           <h2>Download Saves</h2>
-          <p class="page-desc">Browse your console's saves and download them to your PC.</p>
+          <p class="page-desc">Choose your PS5 user and a Resident Evil save. Remote processing shares data with GarlicSaves. Review Settings first.</p>
         </div>
 
         <div id="freeQueueCardDownload" class="card free-queue-card" data-free-queue hidden>
@@ -235,8 +246,8 @@
       <!-- ═══ Upload ═══ -->
       <section id="uploadPage" class="page" hidden>
         <div class="page-header">
-          <h2>Upload Saves</h2>
-          <p class="page-desc">Upload previously downloaded saves back to your console.</p>
+          <h2>Send back to PS5</h2>
+          <p class="page-desc">Select one unchanged download from the same console and owner. Keep your console save until verification passes. Deleting a title can erase all slots.</p>
         </div>
 
         <div id="freeQueueCardUpload" class="card free-queue-card" data-free-queue hidden>
@@ -298,7 +309,7 @@
       </section>
 
       <!-- ═══ Library ═══ -->
-      <section id="libraryPage" class="page" hidden>
+      <section id="libraryPage" class="page" hidden><div class="page-header"><h2>Save library</h2><p class="page-desc">Requiem field editing is unavailable. Changed files cannot be sent back in this preview.</p></div>
 
         <section id="localDownloadSession" class="local-download-session" hidden aria-label="Download session">
           <p id="localDownloadSessionStatus" role="status"></p>
@@ -1117,5 +1128,6 @@
   <script src="private_text.js"></script>
   <script src="help.js"></script>
   <script src="history.js"></script>
-</body>
+<script src="luro_ui.js"></script></body>
 </html>
+
