@@ -1244,12 +1244,62 @@ function registerSaveEditor({ ipcMain, app, dialog, shell, python, resourceRoot,
     return true;
   });
 
+  // Bind both hosted jobs to a single downloaded image and its backup.
+  async function prepareReturn(event, options, signal, directory) {
+    const {readVerified,store}=require('./luro.cjs');
+    const {processReturn}=require('./luro_return.cjs');
+    const settings=require('./config.cjs').loadSettings();
+    if (!settings.installationId || !settings.workerKey) throw Error('Connect GarlicSaves first.');
+    const {entryId,filename,hostId,temporaryId}=options.returnSelection;
+    const source=decryptedResults.get(temporaryId);
+    if (!source || source.closed || source.sender!==event.sender || source.workspace!==options.workspace ||
+        source.originals.length!==1) throw Error('Open one downloaded save in the library first.');
+    const read=()=>readVerified(settings.output,hostId,entryId);
+    const {record}=await read();
+    const expected=path.join(settings.output,'Saves',record.account,record.title,filename);
+    if (!Object.hasOwn(record.files,filename) || source.originals[0].realPath!==await fsPromises.realpath(expected) ||
+        options.accountId.toLowerCase()!==record.account) throw Error('Use the original downloaded save and account.');
+    const info=await workspaceInfo(source.workspace,undefined,titleName,signal);
+    if (info.platform!=='ps5' || info.titleId!==record.title || info.accountId!==record.account || info.batchError)
+      throw Error('The workspace game or account does not match the backup.');
+    await checkSelectionSnapshot(source.originals);
+    const remote={serverUrl:settings.serverUrl,workerKey:settings.workerKey,proxyUrl:settings.proxyUrl,
+      useRemoteOracle:true,platform:'ps5',titleId:record.title,accountId:record.account,singleSaveOnly:true};
+    return processReturn({
+      signal,
+      run:(operation,image)=>runSaveJob(jobOptions(event,{...remote,operation,
+        ...(image ? {inputs:[image]} : {workspace:source.workspace}),
+        output:path.join(directory,operation+'.zip')},signal)),
+      async unpack(job,label) {
+        if (!job.jobId || job.platform!=='ps5') throw Error('Missing GarlicSaves PS5 job result.');
+        const folder=path.join(directory,label);
+        await runZip(python,resourceRoot,workDir,'extract',job.output,folder,{signal});
+        return (await readEncryptedResult(folder,'ps5',signal)).image;
+      },
+      async inspect(image) {
+        const parsed=await inspectInputs([image],{signal});
+        if (parsed.platform!=='ps5' || parsed.saveCount!==1) throw Error('GarlicSaves returned an invalid PS5 image.');
+      },
+      async recheck() {
+        await checkSelectionSnapshot(source.originals);
+        const current=await read();
+        if (!require('node:util').isDeepStrictEqual(current.record,record)) throw Error('Save changed while processing.');
+      },
+      remember:digest=>store().remember(record,filename,digest),
+    });
+  }
+
   ipcMain.handle('save-editor:encrypt-local', (event, options) => saveOperation(event, async signal => {
     let replacement;
     let retained = false;
     try {
       checkCanceled(signal);
       replacement = await temporaryStore.create('replacement-');
+      if (options.returnSelection) {
+        const result = await useWorkspace(event,options.workspace,()=>prepareReturn(event,options,signal,replacement.directory));
+        retained=true;
+        return {...result,temporaryId:replacement.id};
+      }
       const output = path.join(replacement.directory, 'encrypted.zip');
       const result = await runSaveJob({
         ...options, operation: 'encrypt', output, singleSaveOnly: true,

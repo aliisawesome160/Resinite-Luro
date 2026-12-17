@@ -1,7 +1,7 @@
 from pathlib import Path
 import tempfile, json, hashlib, gzip
 from poc.dt_console_manifest import publish_save, transfer_header, FORMAT
-from poc.dt_luro import verify
+from poc.dt_luro import verify, inventory
 from poc.dt_layout import payload_directory, entry_manifest
 import cryptography, psutil
 from cryptography.hazmat.primitives import cmac
@@ -41,9 +41,43 @@ with tempfile.TemporaryDirectory() as td:
     reject(p,key,'00000002')
     save=base/'Saves'/key/'sample.bin'
     save.write_bytes(b'changed')
+    record=inventory(p,key,user)
+    assert record['files'][target.name] == item['sha256']
+    assert record['current'][target.name] == hashlib.sha256(b'changed').hexdigest()
     reject(p,key,user)
+    # Generate real filtered upload metadata using a synthetic console profile.
+    import sqlite3
+    from contextlib import closing
+    from poc.dt_console_upload import create_console_metadata
+    from poc.dt_metadata import TEMPLATE
+    with closing(sqlite3.connect(TEMPLATE)) as db:
+        def blank(table):
+            return {r[1]:0 if r[2]=='INTEGER' else '' for r in db.execute('pragma table_info('+table+')')}
+        device=blank('device_info_tbl')
+        owner=blank('user_info_tbl')
+    owner.update(user_id=int(user,16),uuid=account)
+    doc=json.loads((p/'manifest.json').read_text())
+    doc['deviceInfo']=[device]
+    doc['users'][user].update(userId=user,userInfo=owner)
+    (p/'manifest.json').write_text(json.dumps(doc))
+    create_console_metadata(base/'upload.db',user,base/'Saves',p,storage_root=base,storage_entries=[key],
+                            manifest_output=base/'upload.json')
+    staged=json.loads((base/'upload.json').read_text())
+    assert len(staged)==1
+    entry,=staged.values()
+    staged_file,=entry['files']
+    assert staged_file['sha256']==record['current'][target.name]
+    assert staged_file['path']==source
+    with closing(sqlite3.connect(base/'upload.db')) as db:
+        for table in ['user_info_tbl','users_savedata_tbl','dir_entry_info_tbl']:
+            assert db.execute('select count(*) from '+table).fetchone()[0]==1
+    print('PASS: one owner, one staged entry, matching result hash and path')
+
     save.write_bytes(target.read_bytes())
     original=next(base.glob('Luro Backups/**/Original/sample.bin'))
     original.write_bytes(b'damaged')
+    try: inventory(p,key,user)
+    except ValueError: pass
+    else: raise AssertionError('damaged original accepted')
     reject(p,key,user)
     print('PASS: publish, verify, console, owner, changed save and damaged original')

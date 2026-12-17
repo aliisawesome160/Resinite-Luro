@@ -747,6 +747,8 @@ function startUpload(options) {
     consoleName: options.historyConsole, userName: options.userName });
   (async () => {
     await createMetadata(options, session);
+    const staged=JSON.parse(await fs.promises.readFile(options.uploadManifest,'utf8'));
+    require('./luro_return.cjs').checkStage(options.verifiedRecord,staged);
     if (active !== session) return;
     await ensureOracle(options, session);
     if (active !== session) return;
@@ -1144,11 +1146,12 @@ ipcMain.handle('transfer:finish', () => {
 ipcMain.handle('transfer:upload', async (event, options) => {
   requireNetworkWindow(event);
   const check = () => require('./luro.cjs').verify(options, configuredStorageRoot());
-  await check();
+  requireTransferAvailable();
+  const verified=await check();
   const answer = await dialog.showMessageBox(window, {
-    type:'warning', title:'Resinite Luro • Unedited transfer', buttons:['Cancel','Send Back To PS5'],
+    type:'warning', title:'Resinite Luro • Confirm transfer', buttons:['Cancel','Send Back To PS5'],
     defaultId:0, cancelId:0, checkboxLabel:'I deleted the old save', checkboxChecked:false,
-    message:'Original and download match. Firmware compatibility is unverified.',
+    message:(verified.changed.length ? 'Original backup verified. GarlicSaves results matched: '+verified.changed.length+'.' : 'Original and download match.')+' Firmware compatibility is unverified.',
     detail:[
       '1. Confirm a separate, restorable cloud or USB backup. Use only disposable data. Deleting a title may remove every slot.',
       '2. Close the game.',
@@ -1160,8 +1163,9 @@ ipcMain.handle('transfer:upload', async (event, options) => {
     ].join('\n\n')
   });
   if(answer.response !== 1 || !answer.checkboxChecked) throw Error('Transfer cancelled. No data sent.');
-  await check();
-  return startUpload({...options,uploadDisplayName:'Resinite Luro'});
+  const again=await check();
+  if (!require('node:util').isDeepStrictEqual(verified,again)) throw Error('Selection changed. Review the transfer again.');
+  return startUpload({...options,verifiedRecord:again.record,uploadDisplayName:'Resinite Luro'});
 });
 ipcMain.handle('transfer:users', (_event, metadataPath) => getUsers(metadataPath));
 ipcMain.handle('transfer:inventory', (_event, metadataPath) => getInventory(metadataPath));

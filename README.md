@@ -1,8 +1,10 @@
 # Resinite Luro
 
-Windows x64 preview 0.3.0 for personal, offline Resident Evil PS5 story saves. Built on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) under GPLv3. See NOTICE.txt and LICENSE.
+Windows x64 preview 0.4.0 for personal, offline Resident Evil PS5 story saves. Built on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) under GPLv3. See NOTICE.txt and LICENSE.
 
 ## What's new
+
+Single PS5 save returns now use GarlicSaves for encryption followed by a separate re-sign job. Resinite Luro checks both returned image headers, records the final hash under Windows protection and opens transfer review. A matching hash confirms that the service output is unchanged. It cannot prove the PS5 will accept a signature.
 
 Connect GarlicSaves directly on the Connect screen. Sign in in your browser, check the displayed code, then approve Resinite Luro. Windows encrypts the installation credential. Disconnect this PC clears the local credential. Revoke access on GarlicSaves separately. Existing users should authorize again.
 
@@ -21,7 +23,7 @@ Keep a separate, restorable backup. Deleting a title can remove every slot. Do n
 1. Run the unsigned Windows installer and choose an empty, dedicated folder. Uninstalling removes the application folder. Never install into a source, backup or download directory.
 2. Select Connect GarlicSaves. After approval, review the save location in Settings. Connect a PS5 on your network and close the game.
 3. Browse Download and choose your user and game. Luro Backups stores separate original and working copies plus a SHA-256 receipt. Finish and reboot the console.
-4. Only unchanged downloads can pass the upload check. Choose the same console, owner and one downloaded title. Verify the backup before considering any deletion. Cancel if anything differs.
+4. In Save library, decrypt one downloaded PS5 image and keep its original account and title. Save changes in the workspace, then choose **Save & encrypt**. Approve remote processing and wait for both jobs. The app opens Send back for review. Only original files and results recorded on this PC can pass verification. Choose the same console, owner and one downloaded title. Verify the backup before considering any deletion. Cancel if anything differs.
 5. If transfer fails, keep the local copies and restore the independent backup through the console before playing. Do not automatically retry.
 
 ## Development

@@ -36,23 +36,38 @@ def commit(snapshot_data):
     temp.write_text(dest.name, encoding="ascii")
     temp.replace(dest.parent / "latest")
 
-def verify(handle, key, user):
+def inventory(handle, key, user=None):
     group, = storage_groups(library_root(handle), [key])
     account, title = group["accountId"], group["titleId"]
     doc = load_console_manifest(handle)
-    if doc["users"][user]["accountId"] != account:
-        raise ValueError("Wrong owner")
     base = folder(handle, account, title)
     dest = base / (base / "latest").read_text(encoding="ascii")
     if dest.resolve().parent != base.resolve() or not dest.name.startswith("save-"):
         raise ValueError("Invalid receipt")
     receipt = json.loads((dest / "receipt.json").read_text(encoding="utf8"))
+    owner = receipt["user"]
+    if (user and user != owner) or doc["users"][owner]["accountId"] != account:
+        raise ValueError("Wrong owner")
+    original = receipt["files"]
     files = {name:digest(file) for file,name in group["files"]}
-    if not files or receipt != dict(console=doc["consoleId"].upper(), account=account, title=title, user=user, files=files):
-        raise ValueError("Save changed")
-    for name, sha in files.items():
-        if digest(dest / "Original" / name) != sha:
+    if not files or files.keys() != original.keys() or receipt != dict(
+            console=doc["consoleId"].upper(), account=account, title=title, user=owner, files=original):
+        raise ValueError("Save identity or file list changed")
+    for name, sha in original.items():
+        source = dest / "Original" / name
+        if not safe_save_name(name) or source.is_symlink() or digest(source) != sha:
             raise ValueError("Original damaged")
+    return dict(**receipt, current=files, snapshot=dest.name)
+
+
+def verify(handle, key, user):
+    record = inventory(handle, key, user)
+    if record["files"] != record["current"]:
+        raise ValueError("Save changed")
+
 
 if __name__ == "__main__":
-    verify(*sys.argv[1:])
+    if sys.argv[1] == "inventory":
+        print(json.dumps(inventory(*sys.argv[2:])))
+    else:
+        verify(*sys.argv[1:])

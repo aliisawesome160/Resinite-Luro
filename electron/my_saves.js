@@ -1602,7 +1602,7 @@ window.GarlicUiActions.register('open-library', ({ refresh = true } = {}) => {
 });
 window.GarlicUiActions.register('decrypt-save', ({ path } = {}) => themeSaveAction(() => decryptAnotherSave(path)));
 window.GarlicUiActions.register('encrypt-save', ({ path } = {}) => themeSaveAction(() => openExternalEncrypt(path)));
-window.GarlicUiActions.register('encrypt-current-save', () => themeSaveAction(() => runMyOperation(encryptWorkspace)));
+window.GarlicUiActions.register('encrypt-current-save', () => themeSaveAction(() => encryptAndReview()));
 
 
 // Function = Save Drop Targets
@@ -1701,6 +1701,7 @@ async function uploadCurrentSave() {
     return;
   }
   if (accountClosing || !selectedLocalSave) return;
+  if (workspaceModified || editorDirty) return myStatus('Save your changes and finish GarlicSaves processing before sending.');
   const targetTitle = myControls.targetTitleId.value.trim().toUpperCase();
   const sourceTitle = String(workspaceDetails?.titleId || selectedLocalSave.entry.title || '').toUpperCase();
   if (targetTitle && targetTitle !== sourceTitle) {
@@ -2055,7 +2056,7 @@ myControls.addFilesBtn.addEventListener('click', () => runMyOperation(async () =
   }
 }));
 
-myControls.encryptSaveBtn.addEventListener('click', () => runMyOperation(encryptWorkspace));
+myControls.encryptSaveBtn.addEventListener('click', () => encryptAndReview());
 
 // Function = Storage Encryption
 async function encryptExternalToStorage(accountOptions) {
@@ -2106,6 +2107,15 @@ async function publishLocalFolderSave(operation, accountOptions) {
   return result;
 }
 
+async function encryptAndReview(action=encryptWorkspace) {
+  const result=await runMyOperation(action);
+  if(result?.signed && !accountClosing && selectedLocalSave) {
+    status("GarlicSaves processing finished. Review the destination and verify your backup before sending.");
+    await uploadCurrentSave();
+  }
+  return result;
+}
+
 async function encryptWorkspace() {
   if (!decryptedWorkspace || workspaceDetails?.batchError) return null;
   await savedAccounts?.waitForChanges();
@@ -2136,11 +2146,14 @@ async function encryptWorkspace() {
     || declaredAccount.toLowerCase() === accountId.toLowerCase();
   const replaceOriginal = Boolean(selectedLocalSave && sameOwner && !targetTitleId && !replacementKeystone && !batch);
   if (replaceOriginal) {
-    if (!await confirmSaveAction(`Replace ${selectedLocalSave.file.file} with your edited save? A backup will be created first.`)) return null;
+    const prepare = selectedLocalSave.entry.localSource === 'pc' && workspacePlatform() === 'ps5';
+    if (prepare && !options().hostId) throw Error('Select the original PS5 on Connect before sending the save to GarlicSaves.');
+    if (!await confirmSaveAction(prepare ? 'Send this workspace to GarlicSaves for encryption and re-signing? The returned image will replace the library copy after validation. Your original backup stays separate.' : 'Replace the library copy after creating a backup?')) return null;
     const pc = selectedLocalSave.entry.localSource === 'pc';
     const selection = localSaveOptions();
     let backup = pc ? null : await window.saveEditor.backupLocal(selection);
     result = await window.saveEditor.encryptLocal({
+      ...(prepare ? {returnSelection:{...selection, hostId:options().hostId, temporaryId:decryptedTemporaryId}} : {}),
       workspace: decryptedWorkspace, accountId, platform: workspacePlatform(),
       ...saveJobOptions(),
       useCurrentAccount,
@@ -2170,7 +2183,7 @@ async function encryptWorkspace() {
   if (result) {
     workspaceModified = false;
     myControls.encryptPanel.hidden = true;
-    myStatus(replaceOriginal
+    myStatus(result.signed ? 'GarlicSaves returned the encrypted, re-signed save. Choose Send back to review the transfer.' : replaceOriginal
       ? uiText`${selectedLocalSave.file.file} was replaced with your edited save. A backup is available.`
       : batch ? uiText`${saves.length} encrypted saves exported to ${result.output}. Extract the ZIP and add its saves to Local files to upload.`
       : targetTitleId ? uiText`Encrypted save for ${targetTitleId} exported to ${result.output}. Add it under ${targetTitleId} to upload.`
@@ -2180,7 +2193,7 @@ async function encryptWorkspace() {
   return result;
 }
 
-myControls.confirmEncryptBtn.addEventListener('click', () => runMyOperation(encryptWorkspace));
+myControls.confirmEncryptBtn.addEventListener('click', () => encryptAndReview());
 
 myControls.closeWorkspaceBtn.addEventListener('click', () => runMyOperation(() => closeMyWorkspace()));
 myControls.editorMode.addEventListener('change', () => {
@@ -2282,11 +2295,11 @@ myControls.saveFileBtn.addEventListener('click', () => runMyOperation(async () =
   if (!editorDirty) { myStatus(uiText('No changes to save.')); return; }
   if (await saveCurrentEditorFile()) myStatus(uiText`${selectedWorkspaceFile.path} updated in the decrypted workspace.`);
 }));
-myControls.saveEncryptFileBtn.addEventListener('click', () => runMyOperation(async () => {
+myControls.saveEncryptFileBtn.addEventListener('click', () => encryptAndReview(async () => {
   if (workspaceDetails?.batchError) return;
   if (await saveCurrentEditorFile(false)) {
     hideEditorWindow();
-    await encryptWorkspace();
+    return await encryptWorkspace();
   }
 }));
 myControls.downloadFileBtn.addEventListener('click', () => runMyOperation(async () => {
