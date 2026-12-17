@@ -68,15 +68,22 @@ function checkInstall(exe,storage) {
   const relative=path.relative(dir,path.resolve(storage));
   if(!relative || (!path.isAbsolute(relative) && relative!=='..' && !relative.startsWith('..'+path.sep)))
     throw Error('Move save storage outside the application folder before updating.');
-  const expected=new Set(['locales','resources','chrome_100_percent.pak','chrome_200_percent.pak',
-    'd3dcompiler_47.dll','electron_wer.dll','ffmpeg.dll','icudtl.dat','LICENSE.electron.txt',
-    'LICENSES.chromium.html','Resinite Luro.exe','resources.pak','snapshot_blob.bin',
-    'v8_context_snapshot.bin','version','vk_swiftshader_icd.json','vk_swiftshader.dll','vulkan-1.dll',
-    'Uninstall Resinite Luro.exe']);
-  if(path.basename(exe)!=='Resinite Luro.exe' || !fs.existsSync(path.join(dir,'Uninstall Resinite Luro.exe')))
+  const manifest=path.join(dir,'resources','install-files.json');
+  const io=process.versions.electron ? require('original-fs') : fs;
+  if(path.basename(exe)!=='Resinite Luro.exe' || !io.existsSync(path.join(dir,'Uninstall Resinite Luro.exe')))
     throw Error('Use the Windows installer to enable automatic updates.');
-  if(fs.readdirSync(dir,{withFileTypes:true}).some(entry=>!expected.has(entry.name)||entry.isSymbolicLink()))
-    throw Error('Extra files detected in the installation folder. Move personal files elsewhere before updating.');
+  if (!io.existsSync(manifest)) throw Error('Missing installation inventory. Reinstall from GitHub.');
+  const expected=new Map(JSON.parse(io.readFileSync(manifest,'utf8')));
+  function visit(folder) {
+    for (const item of io.readdirSync(folder,{withFileTypes:true})) {
+      const file=path.join(folder,item.name);
+      const key=path.relative(dir,file).split(path.sep).join('/');
+      if (item.isSymbolicLink() || expected.get(key)!==(item.isDirectory()?'dir':item.isFile()?'file':'unsupported'))
+        throw Error('Extra files detected in the installation folder. Move personal files elsewhere before updating.');
+      if(item.isDirectory()) visit(file);
+    }
+  }
+  visit(dir);
 }
 
 async function failedAttempt(root,version) {

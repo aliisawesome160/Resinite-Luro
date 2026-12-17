@@ -1,4 +1,4 @@
-const fs = require('node:fs');
+const {readSettingsFile,writeSettingsFile} = require('./settings_file.cjs');
 const path = require('node:path');
 
 const { app, safeStorage } = require('electron');
@@ -72,12 +72,7 @@ function parse(text) {
 }
 
 function loadSettings() {
-  let stored = {};
-  try {
-    stored = parse(fs.readFileSync(configPath, 'utf8'));
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
-  }
+  const stored = parse(readSettingsFile(configPath));
   const storedWorkerKey = reveal(String(stored.workerKey || '').trim());
   const storedWorkerKeyRevision = Number(stored.workerKeyRevision || 0);
   const hasCurrentWorkerKey = storedWorkerKeyRevision === defaults.workerKeyRevision && storedWorkerKey;
@@ -129,7 +124,7 @@ function saveSettings(settings) {
     if (/[\r\n]/.test(String(value ?? ''))) throw Error('Settings must be single lines.');
     lines.push(`${field}=${value ?? ''}`);
   }
-  fs.writeFileSync(configPath, `${lines.join('\n')}\n`, { mode: 0o600 });
+  writeSettingsFile(configPath,lines.join('\n')+'\n');
 }
 
 module.exports = { loadSettings, saveSettings };

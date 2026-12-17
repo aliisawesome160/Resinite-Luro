@@ -45,7 +45,14 @@ test('validate staged bytes twice and request silent restart only for verified f
   assert.equal(await failedAttempt(root,'0.6.0'),false);
   const exe=path.join(root,'Resinite Luro.exe');
   fs.writeFileSync(path.join(root,'Uninstall Resinite Luro.exe'),'');
+  fs.mkdirSync(path.join(root,'resources'));
+  const inventory=require('../build/inventory.cjs').inventory(root);
+  fs.writeFileSync(path.join(root,'resources','install-files.json'),JSON.stringify([...inventory]));
   checkInstall(exe,path.dirname(root));
+  const nested=path.join(root,'resources','personal.txt');
+  fs.writeFileSync(nested,'test');
+  assert.throws(()=>checkInstall(exe,path.dirname(root)),/Extra/);
+  fs.unlinkSync(nested);
   assert.throws(()=>checkInstall(exe,path.join(root,'saves')),/storage/);
   fs.writeFileSync(path.join(root,'personal'),'');
   assert.throws(()=>checkInstall(exe,path.dirname(root)),/Extra/);

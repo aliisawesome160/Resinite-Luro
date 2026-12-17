@@ -8,7 +8,8 @@ from cryptography.hazmat.primitives import cmac
 from poc import dt_backend
 import poc.dt_luro
 root=Path(poc.dt_luro.__file__).parent.parent
-with gzip.open(root/'data/PS5_Titles.tsv.gz','rt',encoding='utf8') as titles:
+compressed=root/'data/PS5_Titles.tsv.gz'
+with (gzip.open(compressed,'rt',encoding='utf8') if compressed.exists() else (root/'data/PS5_Titles.tsv').open(encoding='utf8')) as titles:
     title=next(line.split('_')[0] for line in titles if line.split('\t')[2].lower()=='resident evil requiem')
 with tempfile.TemporaryDirectory() as td:
     base=Path(td)

@@ -2,7 +2,10 @@ Windows x64 development
 1. Install Node 24.15+ and Python 3.11–3.13 x64 with the Python launcher.
 2. From this folder run .\setup-python.ps1 in PowerShell, then npm.cmd ci.
 3. Run npm.cmd start. The development app uses .venv automatically.
-4. Run node --test tests/luro.test.cjs and npm.cmd run check.
+4. Run npm.cmd run check and npm.cmd test to run syntax checks and all Node tests.
+5. Run .\.venv\Scripts\python.exe -B -m tests.luro_fixture for the synthetic transfer test.
+6. npm.cmd run preview launches the development app. Update installation is disabled there.
+The Windows checks workflow repeats these tests on pushes and pull requests.
 
 Windows installer
 1. Extract the official Python 3.12.10 embeddable x64 archive in build/windows-python.
@@ -10,5 +13,11 @@ Windows installer
 2. Run .\setup-python.ps1 -Installer. This installs Windows cp312 wheels via the
    development environment. The embedded interpreter does not need pip.
 3. Run npx.cmd electron-builder --win nsis --x64 --publish never.
+   For a signed build, configure a publisher certificate through electron-builder
+   and use npm.cmd run dist:signed instead. Missing signing credentials must fail
+   that build. Keep certificates and passwords outside the repository.
+   The Windows afterPack hook generates the NSIS inventory and the in-app copy.
+   When changing dependencies, check the new inventory against the prior release
+   before publishing. Unknown paths stop upgrades to protect user files.
 4. Run dist\win-unpacked\resources\python\python.exe -B tests/luro_fixture.py.
 5. Test the preview with disposable data only. Hardware validation is pending.

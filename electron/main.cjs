@@ -1,3 +1,4 @@
+process.env.PYTHONDONTWRITEBYTECODE = "1";
 const {guardOutput,watchBackend}=require('./pipes.cjs');
 guardOutput(process.stdout);
 guardOutput(process.stderr);

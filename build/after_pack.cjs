@@ -42,6 +42,7 @@ async function afterPack(context) {
     }
   }
   gzipTitleLists(path.join(resourcesDir(context), 'data'));
+  if (context.electronPlatformName === 'win32') require('./inventory.cjs').writeInventory(context.appOutDir);
 }
 
 module.exports = afterPack;

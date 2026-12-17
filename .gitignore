@@ -18,3 +18,8 @@ build/recover/
 *.png.test
 .luro-smoke/
 .venv/
+
+config.ini.*
+build/install-files.ini
+*.pfx
+*.p12

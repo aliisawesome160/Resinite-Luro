@@ -117,7 +117,7 @@ function launchUpdate(staged, { spawnImpl = spawn, env = process.env } = {}) {
   child.unref();
 }
 
-// Successful restart is the cleanup signal. Keep failed updates for inspection.
+// Successful restart is the cleanup signal. Keep recent attempts for a day.
 async function cleanUpdates(root, version) {
   const entries = await fsp.readdir(root, { withFileTypes: true }).catch(error => {
     if (error.code === 'ENOENT') return [];
@@ -127,8 +127,20 @@ async function cleanUpdates(root, version) {
     if (!entry.isDirectory() || !/^pending-[A-Za-z0-9]+$/.test(entry.name)) continue;
     const directory = path.join(root, entry.name);
     try {
-      const marker = JSON.parse(await fsp.readFile(path.join(directory, 'version.json'), 'utf8'));
-      if (compareVersions(version, marker.version) >= 0) await fsp.rm(directory, { recursive: true, force: true });
+      const files = await fsp.readdir(directory,{withFileTypes:true});
+      if (files.some(f=>!f.isFile() || !['update.exe','update.AppImage','version.json','install-portable-update.cmd'].includes(f.name))) continue;
+      const age = Date.now() - (await fsp.stat(directory)).mtimeMs;
+      const stale = age > 24*60*60*1000;
+      let complete = false;
+      try {
+        const marker = JSON.parse(await fsp.readFile(path.join(directory,'version.json'),'utf8'));
+        complete = compareVersions(version,marker.version) >= 0;
+      } catch (error) {
+        if (error.code !== 'ENOENT' && !(error instanceof SyntaxError) && error.message !== 'Invalid release version.') throw error;
+      }
+      if (!complete && !stale) continue;
+      for (const f of files) await fsp.unlink(path.join(directory,f.name));
+      await fsp.rmdir(directory);
     } catch (error) { console.warn('Update cleanup deferred:', error.message); }
   }
 }
