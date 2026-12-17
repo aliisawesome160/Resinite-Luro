@@ -33,3 +33,20 @@
  document.querySelector('[data-page="vault"]').addEventListener('click',refresh);
  document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>document.querySelector('.page-scroll').scrollTop=0));
 })();
+
+;(()=>{
+  const title=document.getElementById('pageTitle');
+  function syncPage(){
+    const page=document.body.dataset.uiPage;
+    const nav=Array.from(document.querySelectorAll('.nav-item[data-page]'));
+    const current=nav.find(button=>button.dataset.page===page);
+    title.textContent=current?.textContent.trim() || document.querySelector('.page:not([hidden]) h2')?.textContent || 'Resinite Luro';
+    title.previousElementSibling.textContent=['help','settings'].includes(page)?'System':'Workspace';
+    for(const button of nav){
+      if(button===current) button.setAttribute('aria-current','page');
+      else button.removeAttribute('aria-current');
+    }
+  }
+  new MutationObserver(syncPage).observe(document.body,{attributes:true,attributeFilter:['data-ui-page']});
+  syncPage();
+})();

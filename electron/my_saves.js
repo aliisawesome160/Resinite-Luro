@@ -1216,9 +1216,10 @@ function renderEditor(draft, mode, dirty) {
   editorPageChanged = false;
   resetEditorDraft();
   editorDirty = dirty;
+  valueTools.reset();
   myControls.saveFileBtn.textContent = dirty ? uiText('Save changes *') : uiText('Save changes');
   myControls.editorHint.textContent = mode === 'hex'
-    ? uiText('Offsets and hex bytes are on the left. The ASCII preview is on the right.')
+    ? uiText('Numbers can appear in unrelated fields. Verify the offset before editing and keep an original backup.')
     : uiText('Edit text directly. Switch to hex mode for byte-level editing.');
   updateEditorByteCount();
   updateMyFileActions();
@@ -2248,6 +2249,7 @@ myControls.fileEditor.addEventListener('keydown', event => {
   }
 });
 myControls.fileEditor.addEventListener('input', () => {
+  valueTools.clear();
   resetEditorDraft();
   editorDirty = true;
   editorPageChanged = Boolean(pagedEditor);
@@ -2285,6 +2287,7 @@ async function saveCurrentEditorFile(keepOpen = true) {
       });
     }
   }
+  valueTools.reset();
   if (keepOpen) updateEditorByteCount();
   myControls.saveFileBtn.textContent = uiText('Save changes');
   renderWorkspace();
@@ -2380,3 +2383,14 @@ window.saveEditor.onEvent((event) => {
 
 // Refresh alternate layout.
 document.addEventListener('cmp-layout-changed', renderMySaves);
+
+const valueTools = window.ValueEditor.mount(document,{
+  available:()=>Boolean(selectedWorkspaceFile && !selectedWorkspaceFile.readOnly && myControls.editorMode.value==='hex'),
+  blocked:()=>saveControlsBlocked() || myControls.fileEditor.disabled || myControls.saveFileBtn.disabled,
+  start:()=>editorPageStart, paged:()=>Boolean(pagedEditor),revision:()=>editorRevision,
+  bytes:()=>editorBytes('hex'), select:selectEditorBytes,
+  write:bytes=>{
+    myControls.fileEditor.value=bytesToHex(bytes,editorPageStart);
+    myControls.fileEditor.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+});

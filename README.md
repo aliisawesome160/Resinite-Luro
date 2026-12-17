@@ -1,8 +1,16 @@
 # Resinite Luro
 
-Windows x64 preview 0.5.1 for personal, offline Resident Evil PS5 story saves. Built on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) under GPLv3. See NOTICE.txt and LICENSE.
+Windows x64 preview 0.6.0 for personal, offline Resident Evil PS5 story saves. Built on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) under GPLv3. See NOTICE.txt and LICENSE.
 
-## What's new in 0.5.1
+## What's new in 0.6.0
+
+The Console hub brings PS5 discovery and GarlicSaves access together. Download, Backups, Save library and Send back share the new orange and charcoal interface.
+
+In Save library, open a decrypted file in Hex mode. Use the Value editor to find a whole number, choose a matching offset, enter the new value and preview it. Apply to draft updates the local editor. Save changes writes the workspace copy. Revert discards unsaved edits. Save & encrypt starts the separate GarlicSaves workflow. Keep an independent backup.
+
+The editor supports signed and unsigned 8-, 16- and 32-bit numbers in either byte order. Large files are searched within the loaded section. Only the first 100 matches are listed. A matching number does not identify a game field. No game-specific presets or automatic game checksum repair are included.
+
+## Earlier changes in 0.5.1
 
 Windows setup and the updater check nested files against the packaged inventory. If a check stops an update, keep your original files and move personal items outside the app folder. The app now saves settings atomically, maintains a recovery copy, and removes abandoned installer downloads after 24 hours on startup. GitHub Actions runs the Windows test suite for pushes and pull requests.
 
