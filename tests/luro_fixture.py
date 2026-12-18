@@ -32,7 +32,9 @@ with tempfile.TemporaryDirectory() as td:
     item=dict(path=source,file=target.name,size=target.stat().st_size,sha256=hashlib.sha256(target.read_bytes()).hexdigest())
     final=transfer_header(1,final=True)
     manifest.write_text(json.dumps({'1':dict(files=[item],final_header=final if isinstance(final,str) else final.hex())}))
-    publish_save(p,stage,1)
+    published=[]
+    publish_save(p,stage,1,published=published)
+    assert published==[dict(account=account,title=title,files=['sample.bin'])], published
     verify(p,key,user)
     def reject(*args):
         try: verify(*args)

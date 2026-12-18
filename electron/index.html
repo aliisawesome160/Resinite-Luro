@@ -18,7 +18,7 @@
       <button class="nav-item active" data-page="console" type="button">Console hub</button>
       <button class="nav-item" data-page="download" type="button">Download</button>
       <button class="nav-item" data-page="vault" type="button">Backups</button>
-      <button class="nav-item" data-page="library" type="button">Save library</button>
+      <button class="nav-item" data-page="library" type="button">Save editor</button>
       <button class="nav-item" data-page="upload" type="button">Send back</button>
       <button class="nav-item" data-page="history" type="button">History</button>
       <button id="themeCryptoNav" class="nav-item" data-page="crypto" data-layout-theme-only type="button" hidden>Encrypt / Decrypt</button>
@@ -155,7 +155,7 @@
             </div>
           </div>
         </div>
-      <details id="versionNotes" class="card versionNotes"><summary id="homeVersion">What changed</summary><p>The new Luro sunset icon appears in Windows, Setup and the sidebar. Try the new slot picker and pin verified values to cards in the editor. Saves now show the game name and title ID in the editor and transfer confirmation. The console browser recognizes Grand Theft Auto VI and individual Resident Evil titles. In Save library, use More to move a game and its local backups to the Recycle Bin.</p></details>
+      <details id="versionNotes" class="card versionNotes"><summary id="homeVersion">What changed</summary><p>Downloads now open Save editor. Confirm Finish &amp; edit to restart the PS5 and decrypt your working copy. Single editable files open automatically. Try the new slot picker and pin verified values to cards in the editor. Saves now show the game name and title ID in the editor and transfer confirmation. The console browser recognizes Grand Theft Auto VI and individual Resident Evil titles. In Save editor, use More to move a game and its local backups to the Recycle Bin.</p></details>
       </section>
       <section id="vaultPage" class="page" hidden data-i18n-skip>
         <div class="page-header"><div class="eyebrow">LOCAL STORAGE &nbsp; / &nbsp; SHA-256</div><h2>Backups</h2>
@@ -191,7 +191,7 @@
           <p class="free-queue-status" data-free-queue-status role="status" aria-live="polite"></p>
         </div>
 
-        <div class="card action-card downloadArt"><div class="transferIntro"><div class="eyebrow">PS5 to PC</div><h3>Choose a console save</h3><p>Open Data Transfer on your PS5 to see available saves. Each download creates a backup and a working copy.</p><div class="heroActions"><button id="downloadBtn" class="btn-primary" type="button">Browse console saves</button><button class="nextAction" type="button" data-route="vault">View backups</button></div></div></div>
+        <div class="card action-card downloadArt"><div class="transferIntro"><div class="eyebrow">PS5 to PC</div><h3>Choose a console save</h3><p>Open Data Transfer on your PS5 to see available saves. After downloading, Save editor opens with your working copy. A backup stays on this PC.</p><div class="heroActions"><button id="downloadBtn" class="btn-primary" type="button">Browse console saves</button><button class="nextAction" type="button" data-route="vault">View backups</button></div></div></div>
 
         <section id="saveBrowser" class="card" hidden>
           <h3>Console saves</h3>
@@ -296,17 +296,23 @@
       </section>
 
       <!-- ═══ Library ═══ -->
-      <section id="libraryPage" class="page" hidden><div class="page-header"><h2>Save library</h2><p class="page-desc">Open a downloaded save to edit values, text or hex here. GarlicSaves handles decryption, encryption and re-signing.</p></div>
+      <section id="libraryPage" class="page" hidden><div class="page-header"><h2>Save editor</h2><p class="page-desc">Open a downloaded save to edit values, text or hex here. GarlicSaves handles decryption, encryption and re-signing.</p></div>
 
+        <section id="editArrival" class="card" hidden data-i18n-skip>
+          <div class="eyebrow">DOWNLOAD COMPLETE</div>
+          <h3>Choose a save to edit</h3>
+          <p id="arrivalNote" class="hint" role="status"></p>
+          <div id="arrivalFiles" class="studioRail" data-youtube-private></div>
+        </section>
         <section id="localDownloadSession" class="local-download-session" hidden aria-label="Download session">
           <p id="localDownloadSessionStatus" role="status"></p>
           <button id="localFinishDownloadBtn" class="secondary" type="button">Finish download session</button>
         </section>
 
         <div class="wizard-steps">
-          <button class="wizard-step active" data-step="0" type="button"><span class="step-num">1</span> Browse</button>
+          <button class="wizard-step active" data-step="0" type="button"><span class="step-num">1</span> My saves</button>
           <span class="step-arrow"></span>
-          <button class="wizard-step" data-step="1" type="button" disabled><span class="step-num">2</span> Select save</button>
+          <button class="wizard-step" data-step="1" type="button" disabled><span class="step-num">2</span> Prepare</button>
           <span class="step-arrow"></span>
           <button class="wizard-step" data-step="2" type="button" disabled><span class="step-num">3</span> Edit save</button>
         </div>
@@ -343,6 +349,7 @@
                 <span id="mySavesSearchCount" class="hint" aria-live="polite" hidden></span>
                 <input id="mySavesSearch" type="search" placeholder="Title, title ID, filename, user, or entry ID" spellcheck="false">
               </label>
+              <div id="quickEdits" class="studioRail" data-youtube-private data-i18n-skip></div>
               <div id="cmpLibraryTree" class="cmp-only"></div>
               <div id="classicLibraryTree" class="cmp-tree classic-library-tree"></div>
             </section>
@@ -1102,7 +1109,7 @@
   <script src="release_notes.js"></script>
   <script src="update_prompt.js"></script>
   <script src="ps5_errors.js"></script>
-  <script src="renderer.js"></script>
+  <script src="edit_download.js"></script><script src="renderer.js"></script>
   <script src="priority_queue_view.js"></script>
   <script src="settings_extras.js"></script>
   <script src="accounts_ui.js"></script>

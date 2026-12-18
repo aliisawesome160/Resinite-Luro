@@ -34,13 +34,13 @@
     rail.replaceChildren();
     if(workspace!==id){pins.clear();workspace=id}
     if(!id || !details)return;
-    const files=details.files.filter(f=>!f.readOnly&&!f.protected&&!/(^|\/)sce_sys\//i.test(f.path));
+    const files=details.files.filter(root.DownloadEdit.editable);
     for(const file of files.slice(0,60)){
       const game=root.GameIdentity.fileGame(details,file.path);
       const name=slot(game,file.path);
       const item=button('',()=>open(file));
       item.title=game+' / '+file.path;
-      item.append(el('small',name==='Autosave'?'AUTO  /  CAN BE OVERWRITTEN':'OPEN FILE  \u2197'),
+      item.append(el('small',name==='Autosave'?'EDIT AUTO  /  MAY OVERWRITE':'EDIT FILE  \u2197'),
         el('strong',name),el('span',file.path+'  \u00b7  '+file.size.toLocaleString()+' B'));
       rail.append(item);
     }

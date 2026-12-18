@@ -32,3 +32,17 @@
 .studioPaged #fileEditor,.studioPaged #editorScroll{visibility:hidden}
 .studioPaged #studio{position:absolute;top:0;bottom:0;right:0;left:calc(clamp(252px,23vw,300px) + 14px)}
 html.youtube-mode #studio{filter:blur(8px)}
+
+#editArrival{background:linear-gradient(105deg,#302420,#1d1b21);border:1px solid #72402a;padding:20px}
+#editArrival h3{margin:6px 0;font-size:24px}
+#editArrival .hint{color:#e2d5d1}
+#arrivalFiles,#quickEdits{max-width:100%;align-items:stretch}
+:is(#arrivalFiles,#quickEdits) button{flex:0 0 245px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;background:#212126;border:1px solid #494044;border-radius:12px;padding:14px;white-space:normal;overflow-wrap:anywhere}
+:is(#arrivalFiles,#quickEdits) button:hover{background:#372722;border-color:#f87e4b}
+:is(#arrivalFiles,#quickEdits) small{color:#ff996a;font-weight:700;font-size:13px}
+:is(#arrivalFiles,#quickEdits) strong{font-size:16px;color:white}
+:is(#arrivalFiles,#quickEdits) span{color:#c1bdc6;font:12px Consolas}
+#libraryPage:has(#editArrival:not([hidden]):not(.withLibrary)) :is(.wizard-steps,.wizard-panel,#quickEdits){display:none}
+#libraryPage:has(#localDownloadSession:not([hidden])) #quickEdits{display:none}
+
+#libraryPage:has(#editArrival:not([hidden]):not(.withLibrary)) .status-panel{display:none}

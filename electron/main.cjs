@@ -360,7 +360,12 @@ function startDownload(options) {
         if (!line) continue;
         try {
           const event = JSON.parse(line);
-          if (event.type === 'done') session.completed = true;
+          if (event.type === 'done') {
+            // The editor needs the transfer lock released before it can start.
+            session.completed = true;
+            session.downloadResult = event;
+            continue;
+          }
           if (event.type === 'ready') session.awaitingSelection = true;
           // Keep the backend's own error for the end of the session instead
           // of a bare "download backend exited with status 1".
@@ -885,6 +890,7 @@ function finish(error, session = active) {
   const current = active;
   stopActive();
   if (error) send('error', { message: error.message });
+  else if (current?.downloadResult) send('done', current.downloadResult);
   else if (current && !current.completed) send('status', { message: 'Transfer stopped.' });
 }
 
@@ -1569,7 +1575,7 @@ ipcMain.handle('app:confirm', async (event, message) => {
   confirmationPending = true;
   try {
     const result = await dialog.showMessageBox(owner, {
-      type: 'question', title: 'GarlicTransfer', message: message.trim(),
+      type: 'question', title: 'Resinite Luro', message: message.trim(),
       buttons: [i18n.t('Cancel'), i18n.t('Continue')], defaultId: 0, cancelId: 0, noLink: true,
     });
     return window === owner && !owner.isDestroyed() && !event.sender.isDestroyed?.() && result.response === 1;

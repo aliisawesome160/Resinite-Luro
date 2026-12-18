@@ -1,10 +1,18 @@
 # Resinite Luro
 
-Windows x64 preview 0.7.1 for personal, offline Grand Theft Auto VI and Resident Evil PS5 story saves. Built on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) under GPLv3. See NOTICE.txt and LICENSE.
+Windows x64 preview 0.7.2 for personal, offline Grand Theft Auto VI and Resident Evil PS5 story saves. Built on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) under GPLv3. See NOTICE.txt and LICENSE.
 
-## What's new in 0.6.1
+## What's new in 0.7.2
 
-In Save library, choose a local account and decrypt your save. The slot strip uses filename hints from the supplied GTA VI example. Check the full path before editing. In Hex mode, search for an integer, verify its offset independently and pin it to a category. Each card reads the current draft. Select a card to edit, review the offset, apply to draft and save changes. Pins are temporary and specific to the open workspace and file. For large files, pins and numeric searches apply to the loaded section only. Use Show bytes to navigate.
+Downloads now open Save editor. Confirm Finish & edit to close Data Transfer, restart the PS5 and decrypt the chosen working copy with GarlicSaves. Cancel keeps the transfer session open. With multiple files, choose which one to edit. After decryption a single editable file opens automatically. For existing downloads, use Decrypt & edit in Save editor. Review the draft before saving. Uploading edits requires a separate action.
+
+## What's new in 0.7.1
+
+Luro now uses a sunset icon in Windows, the installer and the sidebar.
+
+## What's new in 0.7.0
+
+In Save editor, choose a local account and decrypt your save. The slot strip uses filename hints from the supplied GTA VI example. Check the full path before editing. In Hex mode, search for an integer, verify its offset independently and pin it to a category. Each card reads the current draft. Select a card to edit, review the offset, apply to draft and save changes. Pins are temporary and specific to the open workspace and file. For large files, pins and numeric searches apply to the loaded section only. Use Show bytes to navigate.
 
 Categories are manual labels. There are no verified automatic money, character or inventory mappings. Repeated values can mean unrelated things. Keep a backup.
 
@@ -14,13 +22,13 @@ The console browser now includes Grand Theft Auto VI (PPSA01547) alongside indiv
 
 ### Remove local game data
 
-Select a downloaded game in Save library and use More > Delete local data and backups. Close any open workspace first. Check the game, account and file list. The action covers all slots for this game and account, including original and working copies in Luro Backups across local console profiles. PS5 and cloud data, separate exports and unrelated recovery files remain unchanged. The Recycle Bin item is a single folder named Luro removed followed by the title ID and a random suffix. To recover it, restore that folder, then move its Saves and Luro Backups contents back to their matching paths under Save storage without overwriting newer files.
+Select a downloaded game in Save editor and use More > Delete local data and backups. Close any open workspace first. Check the game, account and file list. The action covers all slots for this game and account, including original and working copies in Luro Backups across local console profiles. PS5 and cloud data, separate exports and unrelated recovery files remain unchanged. The Recycle Bin item is a single folder named Luro removed followed by the title ID and a random suffix. To recover it, restore that folder, then move its Saves and Luro Backups contents back to their matching paths under Save storage without overwriting newer files.
 
 ## Earlier changes in 0.6.0
 
-The Console hub brings PS5 discovery and GarlicSaves access together. Download, Backups, Save library and Send back share the new orange and charcoal interface.
+The Console hub brings PS5 discovery and GarlicSaves access together. Download, Backups, Save editor and Send back share the new orange and charcoal interface.
 
-In Save library, open a decrypted file in Hex mode. Use the Value editor to find a whole number, choose a matching offset, enter the new value and preview it. Apply to draft updates the local editor. Save changes writes the workspace copy. Revert discards unsaved edits. Save & encrypt starts the separate GarlicSaves workflow. Keep an independent backup.
+In Save editor, open a decrypted file in Hex mode. Use the Value editor to find a whole number, choose a matching offset, enter the new value and preview it. Apply to draft updates the local editor. Save changes writes the workspace copy. Revert discards unsaved edits. Save & encrypt starts the separate GarlicSaves workflow. Keep an independent backup.
 
 The editor supports signed and unsigned 8-, 16- and 32-bit numbers in either byte order. Large files are searched within the loaded section. Only the first 100 matches are listed. A matching number does not identify a game field. No game-specific presets or automatic game checksum repair are included.
 
@@ -53,7 +61,7 @@ Keep a separate, restorable backup. Deleting a title can remove every slot. Do n
 1. Run the unsigned Windows installer and choose an empty, dedicated folder. Uninstalling removes the application folder. Never install into a source, backup or download directory.
 2. Select Connect GarlicSaves. After approval, review the save location in Settings. Connect a PS5 on your network and close the game.
 3. Browse Download and choose your user and game. Luro Backups stores separate original and working copies plus a SHA-256 receipt. Finish and reboot the console.
-4. In Save library, decrypt one downloaded PS5 image and keep its original account and title. Save changes in the workspace, then choose **Save & encrypt**. Approve remote processing and wait for both jobs. The app opens Send back for review. Only original files and results recorded on this PC can pass verification. Choose the same console, owner and one downloaded title. Verify the backup before considering any deletion. Cancel if anything differs.
+4. In Save editor, decrypt one downloaded PS5 image and keep its original account and title. Save changes in the workspace, then choose **Save & encrypt**. Approve remote processing and wait for both jobs. The app opens Send back for review. Only original files and results recorded on this PC can pass verification. Choose the same console, owner and one downloaded title. Verify the backup before considering any deletion. Cancel if anything differs.
 5. If transfer fails, keep the local copies and restore the independent backup through the console before playing. Do not automatically retry.
 
 ## Development

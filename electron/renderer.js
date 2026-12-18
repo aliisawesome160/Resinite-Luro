@@ -1056,6 +1056,7 @@ controls.saveSearch.addEventListener('input', renderEntries);
 
 // Function = Clear Browser
 function clearDownloadBrowser() {
+  DownloadEdit.clear();
   endFileProgress();
   availableEntries = [];
   availableUsers = [];
@@ -1163,6 +1164,7 @@ async function startDownload(entryIds) {
     if (!confirmed || transferStartLocked() || activeTransfer || !browseSessionActive || version !== browseSessionVersion) return;
   }
   endFileProgress();
+  DownloadEdit.clear();
   requestedDownloadIds = entryIds;
   activeTransfer = 'download';
   fileProgressEnabled = true;
@@ -2098,14 +2100,18 @@ byId('refreshUploadUsersBtn')?.addEventListener('click', () => {
 });
 controls.confirmUploadBtn.addEventListener('click', startUploadSource);
 // Function = Finish Download Session
-async function finishDownloadSession() {
+async function finishDownloadSession(choice = null) {
+  if (choice instanceof Event) choice = null;
+  if (choice && !DownloadEdit.valid(choice)) return;
   if (transferStartLocked() || !browseSessionActive || activeTransfer || finishConfirmationPending) return;
   finishConfirmationPending = true;
   const version = browseSessionVersion;
   updateDownloadSessionControls();
   try {
-    if (!await confirmAction(uiText('Close Data Transfer and reboot the console now?'))) return;
+    if (!await confirmAction(choice ? DownloadEdit.prompt(choice) : uiText('Close Data Transfer and reboot the console now?'))) return;
     if (accountClosing || !browseSessionActive || activeTransfer || version !== browseSessionVersion) return;
+    if (choice && !DownloadEdit.valid(choice)) return;
+    DownloadEdit.pending = choice;
     activeTransfer = 'finish';
     busy(true);
     status(uiText('Sending DisconnectPS5. The console will reboot.'));
@@ -2113,6 +2119,7 @@ async function finishDownloadSession() {
   } catch (error) {
     if (version !== browseSessionVersion || (activeTransfer && activeTransfer !== 'finish')) return;
     activeTransfer = null;
+    DownloadEdit.pending = null;
     status(uiText`Could not finish the download session: ${error.message}`);
     busy(false);
   } finally {
@@ -2178,7 +2185,7 @@ function trackPs5Errors(event) {
   return null;
 }
 
-window.saveTransfer.onEvent((event) => {
+function receiveTransferEvent(event) {
   const ps5Error = trackPs5Errors(event);
   if (event.type === 'log') appendLog(event.message);
   if (event.type === 'file-progress') updateFileProgress(event);
@@ -2236,10 +2243,14 @@ window.saveTransfer.onEvent((event) => {
     controls.metadata.value = transferMetadata();
     status(transferStatus(event));
     busy(false);
+    if (DownloadEdit.batch) void DownloadEdit.show(DownloadEdit.batch);
   }
   if (event.type === 'downloaded') {
     endFileProgress();
-    if (activeTransfer === 'download' || browseSessionActive) captureDownloadedAccounts(event);
+    if (activeTransfer === 'download' || browseSessionActive) {
+      captureDownloadedAccounts(event);
+      DownloadEdit.capture(event,availableEntries,requestedDownloadIds);
+    }
     for (const id of event.entryIds || requestedDownloadIds) downloadedEntryIds.add(id);
     controls.metadata.value = transferMetadata();
     renderEntries();
@@ -2291,12 +2302,17 @@ window.saveTransfer.onEvent((event) => {
       controls.metadata.value = transferMetadata();
       refreshDownloadedStorage();
     }
-    if (mode === 'download' || mode === 'finish') offerDownloadedAccounts();
-    else downloadedAccountOffers.clear();
+    if (mode === 'download' && event.published?.length) DownloadEdit.capture(event,availableEntries,requestedDownloadIds);
+    const edit = mode === 'finish' ? DownloadEdit.pending : null;
+    const batch = mode === 'download' ? DownloadEdit.batch : null;
     clearDownloadBrowser();
     status(transferStatus(event));
     busy(false);
     controls.powerBtn.hidden = true;
+    if (edit) void openDownloadedSave(edit);
+    else if (batch) void DownloadEdit.show(batch);
+    if (mode === 'download' || mode === 'finish') offerDownloadedAccounts();
+    else downloadedAccountOffers.clear();
   }
   if (event.type === 'error') {
     endFileProgress('Failed');
@@ -2317,7 +2333,8 @@ window.saveTransfer.onEvent((event) => {
     busy(false);
     controls.powerBtn.hidden = true;
   }
-});
+}
+window.saveTransfer.onEvent(receiveTransferEvent);
 
 // Function = External Info
 // Reads the names and sizes of the external save files, then shows them.

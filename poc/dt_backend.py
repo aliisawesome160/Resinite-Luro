@@ -521,7 +521,10 @@ def download_session(options):
                 raise RuntimeError("select at least one save entry to download")
             return selected_rows
 
+        published = []
+
         def download_rows(selected_rows):
+            published.clear()
             # Function = File Progress
             def file_progress(progress):
                 emit("file-progress", **progress)
@@ -533,7 +536,7 @@ def download_session(options):
                     from poc.dt_console_manifest import publish_save
                     with tempfile.TemporaryDirectory(prefix="save-", dir=output) as save_stage:
                         download_entry(data, entry_id, save_stage, on_progress=file_progress)
-                        publish_save(manifest_handle, save_stage, entry_id,
+                        publish_save(manifest_handle, save_stage, entry_id, published=published,
                                      on_warning=lambda message: emit("log", message=f"[cleanup] {message}"))
                 elif manifest_handle is not None:
                     import shutil
@@ -574,7 +577,7 @@ def download_session(options):
                 emit(
                     "downloaded",
                     message=f"Downloaded {len(selected_rows)} selected entries to {manifest_handle or output}",
-                    destination=str(manifest_handle or output),
+                    destination=str(manifest_handle or output), published=published,
                     users=users,
                     entryIds=[row[0] for row in selected_rows],
                 )
@@ -587,7 +590,7 @@ def download_session(options):
         emit(
             "done",
             message=f"Downloaded {len(selected_rows)} selected entries to {manifest_handle or output}",
-            destination=str(manifest_handle or output),
+            destination=str(manifest_handle or output), published=published,
             users=users,
             entryIds=[row[0] for row in selected_rows],
         )

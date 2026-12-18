@@ -431,7 +431,7 @@ def cleanup_save_folder(folder, on_warning=None):
 
 
 # Function = Save Publishing
-def publish_save(handle, staged_root, entry_id, *, on_warning=None):
+def publish_save(handle, staged_root, entry_id, *, on_warning=None, published=None):
     from poc.dt_layout import read_manifest_entry, existing_payload
     from poc.dt_storage import require_ps4_companions
     document = load_console_manifest(handle)
@@ -511,6 +511,9 @@ def publish_save(handle, staged_root, entry_id, *, on_warning=None):
             raise
         cleanup_save_folder(backup, on_warning)
         commit(copies)
+        if published is not None:
+            published.append({"account": account_id, "title": title_id,
+                              "files": [name for _, name in incoming]})
         return stable_id
     finally:
         cleanup_save_folder(temporary, on_warning)

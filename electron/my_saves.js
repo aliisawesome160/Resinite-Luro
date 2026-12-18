@@ -764,6 +764,7 @@ function renderMySaves() {
   goToLibraryStep(currentWizardStep);
   const query = myControls.mySavesSearch.value.trim();
   const searched = searchedMySaves();
+  DownloadEdit.shortcuts(searched);
   myControls.mySavesSearchCount.hidden = !query || !mySaves.length;
   myControls.mySavesSearchCount.textContent = query
     ? uiText`· ${searched.length} of ${mySaves.length} saves in ${myTitleCount(searched)} titles` : '';
@@ -1458,7 +1459,7 @@ async function closeMyWorkspace(confirmed = false) {
 }
 
 // Function = Decrypt Inputs
-async function decryptInputs(inputSelection, { external = false } = {}) {
+async function decryptInputs(inputSelection, { external = false, edit = false } = {}) {
   const cancellation = myCancellationSequence;
   const inputs = await inputSelection;
   if (!inputs.length || !saveRequestCurrent(cancellation)) return false;
@@ -1475,6 +1476,14 @@ async function decryptInputs(inputSelection, { external = false } = {}) {
   if (!opened) return false;
   myStatus(uiText('Your save is decrypted. Select a file to edit, or export the decrypted ZIP.'));
   myLog('Decrypted files are ready to edit.');
+  if (edit && saveRequestCurrent(cancellation)) {
+    const files = workspaceDetails.files.filter(DownloadEdit.editable);
+    if (files.length === 1) await openWorkspaceFile(files[0]);
+    else if (files.length) {
+      myStatus('Choose a file below to open the editor.');
+      document.getElementById('slotStrip').scrollIntoView({ block:'nearest' });
+    } else myStatus('No editable save data found. Check the file list.');
+  }
   return true;
 }
 
@@ -1692,8 +1701,31 @@ window.GarlicUiActions.register('encrypt-current-save', () => themeSaveAction(()
 
 myControls.mySaveDecryptBtn.addEventListener('click', () => runMyOperation(async () => {
   if (!selectedLocalSave) return;
-  await decryptInputs(window.saveEditor.localFile(localSaveOptions()));
+  await decryptInputs(window.saveEditor.localFile(localSaveOptions()), { edit:true });
 }));
+
+async function openDownloadedSave(choice) {
+  if (saveControlsBlocked()) return;
+  showLibraryWorkspace();
+  return runMyOperation(async () => {
+    const cancellation = myCancellationSequence;
+    myStatus('Checking the downloaded copy...');
+    if (!await loadSaveStorage() || !saveRequestCurrent(cancellation)) return;
+    const found = DownloadEdit.find(choice,storageInventory);
+    if (!found) return myStatus('The downloaded file changed. Choose a save again.');
+    if (decryptedWorkspace) {
+      if (!await confirmSaveAction('Close the current workspace and discard any unencrypted edits?')) return;
+      await closeMyWorkspace(true);
+    }
+    if (!saveRequestCurrent(cancellation)) return;
+    myControls.localUserSelect.value = found.entry.owner.toLowerCase();
+    myControls.mySavesSearch.value = '';
+    if (!await refreshMySaves(storageInventory) || !saveRequestCurrent(cancellation)) return;
+    applyMySaveSelection(found);
+    DownloadEdit.clear();
+    await decryptInputs(window.saveEditor.localFile(localSaveOptions()), { edit:true });
+  });
+}
 
 async function uploadCurrentSave() {
   if (localFolderSave()) {
