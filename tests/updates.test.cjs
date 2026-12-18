@@ -49,6 +49,12 @@ test('validate staged bytes twice and request silent restart only for verified f
   const inventory=require('../build/inventory.cjs').inventory(root);
   fs.writeFileSync(path.join(root,'resources','install-files.json'),JSON.stringify([...inventory]));
   checkInstall(exe,path.dirname(root));
+  // NSIS writes this file after the application inventory is generated.
+  fs.copyFileSync('build/luro.ico',path.join(root,'uninstallerIcon.ico'));
+  checkInstall(exe,path.dirname(root));
+  fs.writeFileSync(path.join(root,'another.ico'),'personal');
+  assert.throws(()=>checkInstall(exe,path.dirname(root)),/Extra/);
+  fs.unlinkSync(path.join(root,'another.ico'));
   const nested=path.join(root,'resources','personal.txt');
   fs.writeFileSync(nested,'test');
   assert.throws(()=>checkInstall(exe,path.dirname(root)),/Extra/);

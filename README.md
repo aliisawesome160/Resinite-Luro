@@ -1,6 +1,12 @@
 # Resinite Luro
 
-Windows x64 preview 0.7.2 for personal, offline Grand Theft Auto VI and Resident Evil PS5 story saves. Built on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) under GPLv3. See NOTICE.txt and LICENSE.
+Windows x64 preview 0.7.3 for personal, offline Grand Theft Auto VI and Resident Evil PS5 story saves. Built on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) under GPLv3. See NOTICE.txt and LICENSE.
+
+## What's new in 0.7.3
+
+Windows updates now recognize the uninstaller icon created by Setup. Checks for extra files and save storage remain enabled.
+
+If 0.7.1 or 0.7.2 reports extra files, close Luro and check the installation folder. If uninstallerIcon.ico matches the [Luro icon](build/luro.ico) (SHA-256 6347da42e0338dc3d758eb4d1f5a0a15c754f401211970e61f8a20c429fbb21d), move that file outside the installation folder and reopen Luro. The older uninstaller also checks its own list, so running Setup directly cannot skip this step. Keep personal files and saves outside the application directory.
 
 ## What's new in 0.7.2
 

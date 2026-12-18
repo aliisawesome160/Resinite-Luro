@@ -20,7 +20,8 @@ function inventory(root) {
     }
   }
   visit(root);
-  for (const name of ['Uninstall Resinite Luro.exe','resources/elevate.exe','resources/install-files.json'])
+  // NSIS adds the uninstaller and its Programs and Features icon after packing.
+  for (const name of ['Uninstall Resinite Luro.exe','uninstallerIcon.ico','resources/elevate.exe','resources/install-files.json'])
     entries.set(name,'file');
   return entries;
 }
