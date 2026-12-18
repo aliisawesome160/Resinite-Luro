@@ -1092,6 +1092,24 @@ function registerSaveEditor({ ipcMain, app, dialog, shell, python, resourceRoot,
   });
   ipcMain.handle('save-editor:info', (event, root) => useWorkspace(event, root, () => workspaceInfo(root, undefined, titleName)));
   ipcMain.handle('save-editor:read', (event, { root, path: relative }) => useWorkspace(event, root, () => readWorkspaceFile(root, relative)));
+  ipcMain.handle('save-editor:game', (event, {root,path:relative,digest,changes}) =>
+    useWorkspace(event, root, async () => {
+      const file=await readWorkspaceFile(root,relative);
+      if(file.paged || !file.data || protectedFile(relative) || isReadOnlyFile(relative))return {unsupported:true};
+      const magic=Buffer.from(file.data.slice(0,8),'base64').subarray(0,4).toString('latin1');
+      if(!['DSSS','JSAV'].includes(magic))return {unsupported:true};
+      const result=await require('./game_fields.cjs').inspect({python,resourceRoot,workDir},
+        {data:file.data,digest,changes});
+      if(changes && result.data){
+        if(path.basename(relative).toLowerCase()==='memory.dat' && Buffer.byteLength(result.data,'base64')>2080000)
+          throw Error('This edit exceeds the autosave size limit.');
+        const current=await readWorkspaceFile(root,relative);
+        if(current.data!==file.data)throw Error('File changed. Reopen it before editing.');
+        result.workspace=await writeWorkspaceFile(root,relative,result.data,titleName);
+        delete result.data;
+      }
+      return result;
+    }));
   ipcMain.handle('save-editor:write', (event, { root, path: relative, data }) => useWorkspace(event, root, () => writeWorkspaceFile(root, relative, data, titleName)));
   ipcMain.handle('save-editor:read-page', (event, options) => useWorkspace(event, options.root, () => readWorkspacePage(options)));
   ipcMain.handle('save-editor:ask-assistant', (event, { root, path: relative, question, game }) =>

@@ -24,7 +24,7 @@
     const button=document.createElement('button');
     button.type='button';
     for(const [tag,text] of [['small',label+'  \u2197'],['strong',save.entry.name||save.entry.title],
-      ['span',save.file.file],['span',save.entry.owner+'   /   '+(save.file.size/1048576).toFixed(1)+' MiB']]){
+      ['span',(/requiem/i.test(save.entry.name) && /--1$/.test(save.file.file)?'System profile / ': /requiem/i.test(save.entry.name) && /--20$/.test(save.file.file)?'Bonus shop / ':'')+save.file.file],['span',save.entry.owner+'   /   '+(save.file.size/1048576).toFixed(1)+' MiB']]){
       const node=document.createElement(tag);
       node.textContent=text;
       button.append(node);

@@ -1,6 +1,18 @@
 # Resinite Luro
 
-Windows x64 preview 0.7.3 for personal, offline Grand Theft Auto VI and Resident Evil PS5 story saves. Built on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) under GPLv3. See NOTICE.txt and LICENSE.
+Windows x64 preview 0.8.0 for personal, offline Grand Theft Auto VI and Resident Evil PS5 story saves. Built on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) under GPLv3. See NOTICE.txt and LICENSE.
+
+## What's new in 0.8.0
+
+Choose Decrypt & edit, then select a slot if prompted. Recognized layouts open in the game editor. Search across categories, change the prefilled values and choose Save changes. Luro reopens the result in memory and checks all mapped values before writing your working copy. Close the editor to use Save & encrypt, then review before uploading. Keep a separate backup. In-game acceptance has not been tested. Editor caps are guardrails and may exceed game limits.
+
+- Resident Evil Requiem story slots support credits, player health, ammo used and weapon counters. Model IDs and stock counts are read-only. Choose the system profile ending in --1 for clear points and customization. Loadout lists currently unlocked choices by game ID. Only valid locked entries can be unlocked. Invalid entries and bonus shop records remain read-only.
+- Grand Theft Auto VI support is experimental and tested on synthetic JSAV files. Recognized balances, ability meters and selected numbered skills are available. Skills and meters can only be raised.
+- Other files retain the advanced editor. It cannot automatically repair game checksums.
+
+Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
+
+Luro uses a modified, unofficial version of Save Garage, independent of NotHGM. See [additional terms](poc/garage/NOTICE). Requiem support adapts [RE Engine Save Editor](https://github.com/kvasszn/ree-save-editor/tree/3de477f22352fcdd2a88751e794844947f3ebae9).
 
 ## What's new in 0.7.3
 
@@ -20,7 +32,7 @@ Luro now uses a sunset icon in Windows, the installer and the sidebar.
 
 In Save editor, choose a local account and decrypt your save. The slot strip uses filename hints from the supplied GTA VI example. Check the full path before editing. In Hex mode, search for an integer, verify its offset independently and pin it to a category. Each card reads the current draft. Select a card to edit, review the offset, apply to draft and save changes. Pins are temporary and specific to the open workspace and file. For large files, pins and numeric searches apply to the loaded section only. Use Show bytes to navigate.
 
-Categories are manual labels. There are no verified automatic money, character or inventory mappings. Repeated values can mean unrelated things. Keep a backup.
+Categories in Advanced are manual labels. Repeated values can mean unrelated things. Keep a backup.
 
 ## What's new in 0.6.1
 
@@ -36,7 +48,7 @@ The Console hub brings PS5 discovery and GarlicSaves access together. Download, 
 
 In Save editor, open a decrypted file in Hex mode. Use the Value editor to find a whole number, choose a matching offset, enter the new value and preview it. Apply to draft updates the local editor. Save changes writes the workspace copy. Revert discards unsaved edits. Save & encrypt starts the separate GarlicSaves workflow. Keep an independent backup.
 
-The editor supports signed and unsigned 8-, 16- and 32-bit numbers in either byte order. Large files are searched within the loaded section. Only the first 100 matches are listed. A matching number does not identify a game field. No game-specific presets or automatic game checksum repair are included.
+The editor supports signed and unsigned 8-, 16- and 32-bit numbers in either byte order. Large files are searched within the loaded section. Only the first 100 matches are listed. A matching number does not identify a game field. Manual hex edits do not repair game checksums.
 
 ## Earlier changes in 0.5.1
 

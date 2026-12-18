@@ -1233,14 +1233,39 @@ function renderEditor(draft, mode, dirty) {
   updateMyFileActions();
 }
 
-async function openWorkspaceFile(file) {
+async function openWorkspaceFile(file, advanced=false) {
   if (file.readOnly) { myStatus(uiText('chives.json is read-only.')); return; }
   if (editorDirty && !await confirmSaveAction('Discard unsaved changes to this file?')) return;
   const opener = [...myControls.workspaceFiles.querySelectorAll('tr[data-file-path]')].find(row => row.dataset.filePath === file.path) || document.activeElement;
+  const root=decryptedWorkspace;
+  let unmapped=false;
+  if(!advanced && window.GameForm && window.DownloadEdit.editable(file) && file.size<=8388608){
+    const game=window.GameIdentity.fileGame(workspaceDetails,file.path);
+    if(/Requiem|Grand Theft Auto VI|PPSA(?:01547|30803|31246|31247)|Unknown title/i.test(game)){
+      myStatus('Reading game values...');
+      const result=await window.saveEditor.game({root,path:file.path});
+      if(root!==decryptedWorkspace)return;
+      if(result.fields && (/Unknown title/i.test(game) || game.toLowerCase().includes(result.game.toLowerCase()))){
+        hideEditorWindow();
+        selectedWorkspacePath=file.path;
+        renderWorkspace();
+        window.GameForm.open(result,root,file,()=>openWorkspaceFile(file,true),info=>{
+          if(root!==decryptedWorkspace)return;
+          workspaceDetails=info;
+          workspaceModified=true;
+          renderWorkspace();
+          myStatus('Changes verified in your working copy. Use Save & encrypt when ready.');
+        },dirty=>{editorDirty=dirty});
+        myStatus('Game values loaded. Changes stay local until you encrypt and send.');
+        return;
+      }
+      unmapped=true;
+    }
+  }
   await readEditorFile(decryptedWorkspace, file.path, file);
   selectedWorkspacePath = file.path;
   editorOpener = opener;
-  myControls.editorStatus.textContent = '';
+  myControls.editorStatus.textContent = unmapped?'No verified game fields for this file. Advanced editor only.':'';
   renderWorkspace();
 }
 
@@ -1299,6 +1324,7 @@ async function scrollEditorTo(offset) {
 
 // Function = Editor Closing
 function hideEditorWindow() {
+  document.getElementById('gameForm')?.close();
   window.SaveInspector?.setFile(null);
   resetEditorDraft();
   editorScroller?.reset();
@@ -1588,7 +1614,7 @@ document.getElementById('openLocalFolderBtn').addEventListener('click', () => ru
 
 // Function = Decrypt Another Save
 function decryptAnotherSave(droppedPath) {
-  return runMyOperation(() => decryptInputs(droppedPath ? [droppedPath] : window.saveEditor.chooseInput(), { external: true }));
+  return runMyOperation(() => decryptInputs(droppedPath ? [droppedPath] : window.saveEditor.chooseInput(), { external: true, edit:true }));
 }
 myControls.decryptExternalBtn.addEventListener('click', () => decryptAnotherSave());
 
@@ -2298,7 +2324,7 @@ myControls.editorOffset.addEventListener('keydown', (event) => {
   if (event.key === 'Enter') goToEditorOffset();
 });
 myControls.editorRevert.addEventListener('click', () => runMyOperation(async () => {
-  if (selectedWorkspaceFile) await openWorkspaceFile(selectedWorkspaceFile);
+  if (selectedWorkspaceFile) await openWorkspaceFile(selectedWorkspaceFile,true);
 }));
 myControls.fileEditor.addEventListener('keydown', event => {
   if (pagedEditor && !event.defaultPrevented && !event.altKey && !event.shiftKey

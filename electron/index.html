@@ -10,7 +10,8 @@
   <link rel="stylesheet" href="cmp_skin.css">
   <link rel="stylesheet" href="youtube_mode.css">
   <script src="youtube_mode.js"></script>
-<link rel="stylesheet" href="luro.css"><link rel="stylesheet" href="studio.css"></head>
+<link rel="stylesheet" href="luro.css"><link rel="stylesheet" href="studio.css">  <link rel="stylesheet" href="game_form.css">
+</head>
 <body data-ui-page="console">
   <aside class="sidebar">
     <div class="brand"><img width="36" height="36" alt="" src="icon-256.png"><span class="classic-brand" data-i18n-skip>Resinite <strong>Luro</strong></span><span class="cmp-brand cmp-only"><img alt="Spicy Garlic mascot"><span data-i18n-skip>Spicy Garlic<small>GarlicTransfer</small></span></span></div>
@@ -155,7 +156,7 @@
             </div>
           </div>
         </div>
-      <details id="versionNotes" class="card versionNotes"><summary id="homeVersion">What changed</summary><p>Fixed a Windows update error caused by the uninstaller icon. Downloads now open Save editor. Confirm Finish &amp; edit to restart the PS5 and decrypt your working copy. Single editable files open automatically. Try the new slot picker and pin verified values to cards in the editor. Saves now show the game name and title ID in the editor and transfer confirmation. The console browser recognizes Grand Theft Auto VI and individual Resident Evil titles. In Save editor, use More to move a game and its local backups to the Recycle Bin.</p></details>
+      <details id="versionNotes" class="card versionNotes"><summary id="homeVersion">What changed</summary><p>New in 0.8.0 &middot; Supported Requiem and GTA VI files open with current game values, category cards and verified local edits. Open Requiem's system profile for clear points and customization. Keep a backup. Other layouts use the advanced editor.</p><p>Fixed a Windows update error caused by the uninstaller icon. Downloads now open Save editor. Confirm Finish &amp; edit to restart the PS5 and decrypt your working copy. Single editable files open automatically. Try the new slot picker and pin verified values to cards in the editor. Saves now show the game name and title ID in the editor and transfer confirmation. The console browser recognizes Grand Theft Auto VI and individual Resident Evil titles. In Save editor, use More to move a game and its local backups to the Recycle Bin.</p></details>
       </section>
       <section id="vaultPage" class="page" hidden data-i18n-skip>
         <div class="page-header"><div class="eyebrow">LOCAL STORAGE &nbsp; / &nbsp; SHA-256</div><h2>Backups</h2>
@@ -436,6 +437,7 @@
         </div>
 
         <section class="card status-panel"><p id="mySavesStatus" aria-live="polite">Select a save to get started.</p></section>
+        <footer class="gameCredit" data-i18n-skip>Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage">https://github.com/NotHGM/save-garage</a>)<br>Luro uses a modified, unofficial version of Save Garage. Independent of NotHGM.</footer>
         <details class="card log-panel"><summary>Save activity</summary><pre id="mySavesLog" aria-live="polite" data-i18n-skip></pre></details>
       </section>
 
@@ -616,7 +618,7 @@
 
       <section id="helpPage" class="page help-page" hidden>
         <div class="page-header">
-          <h2>Help</h2>
+          <h2>Help</h2><h3>Credits</h3><footer class="gameCredit" data-i18n-skip>Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage">https://github.com/NotHGM/save-garage</a>)<br>Luro uses a modified, unofficial version of Save Garage. Independent of NotHGM.</footer>
           <p class="page-desc">Plain answers to the questions people ask most. Search, or click a question to open it.</p>
         </div>
 
@@ -1123,6 +1125,15 @@
   <script src="save_inspector.js"></script>
   <script src="game_identity.js"></script>
   <script src="studio.js"></script><script src="value_editor.js"></script>
+  <dialog id="gameForm" aria-labelledby="gameHeading" data-i18n-skip>
+    <header><div><small id="gameSlot"></small><h2 id="gameHeading"></h2><div id="gameSummary"></div></div>
+      <button id="gameClose">Close &times;</button></header>
+    <div id="gameNav"><nav></nav><input type="search" placeholder="Find a stat or ID" aria-label="Find a stat or ID"></div>
+    <div id="gameScroll"><div id="gameHint"></div><div id="gameCards"></div><footer class="gameCredit" data-i18n-skip>Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage">https://github.com/NotHGM/save-garage</a>)<br>Luro uses a modified, unofficial version of Save Garage. Independent of NotHGM.</footer></div>
+    <div id="gameActions"><button id="gameAdvanced">Advanced</button><span role="status"></span>
+      <button id="gameUndo">Reset</button><button id="gameApply">Save changes</button></div>
+  </dialog>
+  <script src="game_form.js"></script>
   <script src="my_saves.js"></script>
   <script src="garlic_stats_view.js"></script>
   <script src="free_queue_view.js"></script>

@@ -144,6 +144,7 @@ contextBridge.exposeInMainWorld('saveEditor', {
   backupLocal: (options) => ipcRenderer.invoke('save-editor:backup-local', options),
   encryptLocal: (options) => ipcRenderer.invoke('save-editor:encrypt-local', options),
   info: (root) => ipcRenderer.invoke('save-editor:info', root),
+  game: options => ipcRenderer.invoke('save-editor:game', options),
   read: (options) => ipcRenderer.invoke('save-editor:read', options),
   write: (options) => ipcRenderer.invoke('save-editor:write', options),
   readPage: (options) => ipcRenderer.invoke('save-editor:read-page', options),

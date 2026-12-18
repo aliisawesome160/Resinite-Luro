@@ -38,6 +38,7 @@ app.on('browser-window-created',(_,w)=>{
         return {workspace:'mock',info:{gameName:name,titleId:title,accountId:owner,files:[
           {path:'sce_sys/param.sfo',protected:true,size:80},{path:'SARC0001',size:1024}]}};
       });
+      mock('save-editor:game',()=>({unsupported:true}));
       mock('save-editor:read',()=>({data:Buffer.alloc(1024).toString('base64')}));
       await run(`showPage('download');activeTransfer='download';browseSessionActive=true;requestedDownloadIds=[1];
         receiveTransferEvent({type:'downloaded',entryIds:[1],message:'Downloaded',published:[{account:'${owner}',title:'${title}',files:['sample.bin']}]});

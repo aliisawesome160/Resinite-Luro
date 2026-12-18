@@ -1,0 +1,39 @@
+#gameForm {
+  width:min(1090px,94vw);height:min(810px,92vh);padding:0;
+  background:#10141c;color:#f7f2eb;border:1px solid #424551;border-radius:22px;
+  box-shadow:0 30px 100px #000a;overflow:hidden;color-scheme:dark;
+}
+#gameForm[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
+#gameForm::backdrop{background:#060813d9;backdrop-filter:blur(6px)}
+#gameForm header,#gameNav,#gameActions,#gameForm nav,#gameCards article div{
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap
+}
+#gameForm header{
+  background:linear-gradient(90deg,#151925 5%,#15192587 56%,#15192522),url(studio.svg) center/cover;
+  justify-content:space-between;padding:26px 30px;align-items:flex-start
+}
+#gameForm h2{font-size:clamp(25px,3vw,40px);letter-spacing:-1px;margin:5px 0 10px;font-weight:800;color:#fff9ef}
+#gameForm small,#gameHint,#gameActions span,.gameCredit{color:#afbacb;font-size:13px}
+#gameForm #gameSlot,#gameCards article>small:first-child{color:#ffb678;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+#gameSummary{font-size:16px;font-variant-numeric:tabular-nums}
+#gameNav,#gameActions{padding:14px 26px;justify-content:space-between;background:#161b25;border-block:1px solid #303747}
+#gameForm button{border:1px solid #424957;background:#232a38;color:#f2f3fa;border-radius:11px;padding:8px 13px;font-weight:600;cursor:pointer;min-height:34px}
+#gameForm button:hover{background:#343d50}
+#gameForm button[aria-pressed=true],#gameForm #gameApply{background:linear-gradient(115deg,#ffae69,#ff805e);color:#201718;border-color:transparent}
+#gameForm button:disabled{opacity:.48;cursor:default}
+#gameScroll{overflow:auto;padding:0 26px 18px}
+#gameHint{padding:16px 0;line-height:1.5}
+#gameHint button{margin-left:10px}
+#gameCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:14px}
+#gameCards article{border:1px solid #323949;border-radius:16px;background:linear-gradient(145deg,#202737,#181e29);padding:19px;min-width:0;overflow-wrap:anywhere}
+#gameCards article.changed{border-color:#61dfbf}
+#gameCards article.invalid{border-color:#ff5353}
+#gameCards h3{margin:5px 0 14px;font-size:21px;color:#fff4ea}
+#gameCards strong{display:block;margin-bottom:10px;color:#85e5ca;font-size:23px}
+#gameForm input,#gameForm select{padding:8px 12px;background:#101620;border:1px solid #424e66;border-radius:9px;color:white;height:auto}
+#gameNav input{width:180px}
+#gameCards input,#gameCards select{width:100%;font-size:22px;font-weight:650;color:#85e5ca}
+#gameCards article div{margin:10px 0}
+#gameActions span{flex:1}
+.gameCredit{text-align:center;margin:24px auto 8px;line-height:1.6;font-size:12px}
+.gameCredit a{color:#ffb678}

@@ -1,2 +1,4 @@
 cryptography>=41.0.0,<45.0.0
 psutil>=7.0.0,<8.0.0
+cityhash==0.4.10
+mmh3==5.3.2
