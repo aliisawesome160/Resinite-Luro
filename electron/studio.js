@@ -21,8 +21,8 @@
     if(/Requiem/i.test(game)){
       if(/^data00-1\.bin$/i.test(name))return 'System profile';
       if(/^data00-20\.bin$/i.test(name))return 'Bonus shop';
-      const slot=/^data00(\d+)Slot\.bin$/i.exec(name);
-      if(slot)return 'Story slot '+slot[1];
+      const slot=/^data0(\d+)Slot\.bin$/i.exec(name);
+      if(slot)return 'Story slot '+Number(slot[1]);
     }
     return name;
   }

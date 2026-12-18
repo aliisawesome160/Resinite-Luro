@@ -1,6 +1,14 @@
 # Resinite Luro
 
-Windows x64 preview 0.8.0 for personal, offline Grand Theft Auto VI and Resident Evil PS5 story saves. Built on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) under GPLv3. See NOTICE.txt and LICENSE.
+Windows x64 preview 0.8.1 for personal, offline Grand Theft Auto VI and Resident Evil PS5 story saves. Built on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) under GPLv3. See NOTICE.txt and LICENSE.
+
+## What's new in 0.8.1
+
+Requiem story saves show the in-game timestamp and controlled character. Check the slot and date before editing. Health uses each living player record's own maximum. Heal players affects all living player records, including inactive ones. Ammo shows mapped loaded counts and existing reserve stacks separately. Fill ammo uses base capacities, skips unrecognized weapons and keeps the chamber untouched. Upgraded magazines above base capacity are read-only. Supplies supports existing medical injector and antique coin stacks. Historical counters are now read-only.
+
+Save changes writes the working copy. Keep an independent backup before using Save & encrypt. Local round trips verify data integrity. PS5 gameplay and individual game limits remain unverified.
+
+Reference data includes [item codes](https://www.nexusmods.com/residentevilrequiem/articles/87), [base capacities](https://www.gamerguides.com/resident-evil-requiem/database/weapons/handguns), [reserve caps](https://www.nexusmods.com/residentevilrequiem/mods/265) and [player IDs](https://www.nexusmods.com/residentevilrequiem/mods/3351).
 
 ## What's new in 0.8.0
 

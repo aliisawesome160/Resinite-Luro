@@ -23,7 +23,11 @@
 #gameForm button:disabled{opacity:.48;cursor:default}
 #gameScroll{overflow:auto;padding:0 26px 18px}
 #gameHint{padding:16px 0;line-height:1.5}
-#gameHint button{margin-left:10px}
+#gameHint button{margin:6px 0 6px 12px;border-color:#4b8b84;color:#9af2de}
+#gameForm #gameNav nav{gap:5px}
+#gameForm #gameNav button{padding:7px 10px}
+#gameForm #gameNav input{flex:1;min-width:135px}
+#gameForm #gameHint{padding-block:11px}
 #gameCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:14px}
 #gameCards article{border:1px solid #323949;border-radius:16px;background:linear-gradient(145deg,#202737,#181e29);padding:19px;min-width:0;overflow-wrap:anywhere}
 #gameCards article.changed{border-color:#61dfbf}

@@ -71,12 +71,27 @@
       by('gameScroll').scrollTop=0;
       const items=model.fields.filter(f=>q?[f.label,f.detail,f.group,f.display].join(' ').toLowerCase().includes(q):f.group===group);
       hint.textContent=q?items.length+' matches across categories':({
+        Health:'Each card is a saved player record. Heal players restores living players to their individual HP limits.',
+        Ammo:'Loaded excludes the chamber. Reserve is spare ammo. Fill uses base capacities and leaves chamber counts alone.',
+        History:'These totals track past activity. To refill weapons, open Ammo.',
+        Supplies:'Only existing stacks with known item IDs can be edited.',
         Customization:'Unavailable records are marked invalid in this profile and cannot be changed.',
         Loadout:'Choose from already unlocked entries for each set. Labels are game IDs.',
         Money:items.length===1?'The editor cap is a precaution. Keep an independent backup.':'Choose the balance you recognize. Editor caps may exceed in-game limits.',
         Players:model.game.includes('Grand Theft')?'Experimental. Ability and skill values can only be raised.':'Character and model IDs are shown where detected. Only mapped stats can be changed.',
         'Bonus shop':'Shop records show claim status only.',
       }[group] || 'Only recognized records are shown.');
+      if(!q && (group==='Health' || group==='Ammo')){
+        const fill=button(group==='Health'?'Heal players':'Fill ammo',()=>{
+          for(const f of items.filter(f=>!f.readonly)){
+            if(f.value===f.max)draft.delete(f.id);
+            else draft.set(f.id,f.max);
+          }
+          draw();sync();
+        });
+        fill.disabled=!items.some(f=>!f.readonly);
+        hint.append(fill);
+      }
       const eligible=items.filter(f=>f.unlock && !f.readonly);
       if(eligible.length)hint.append(button('Unlock eligible ('+eligible.length+')',()=>{
         eligible.forEach(f=>draft.set(f.id,1));draw();sync();
@@ -86,9 +101,12 @@
     function refresh(message){
       by('gameHeading').textContent=model.game;
       by('gameSlot').textContent='SAVE EDITOR   /   '+slot;
-      const first=model.fields[0];
-      by('gameSummary').textContent=(first.group==='Money'?first.label+'  '+first.value.toLocaleString()+'   /   ':'')+
-        model.fields.length+' records'+(slot==='Autosave'?'   /   The next autosave can replace these edits.':'');
+      const balance=model.fields.find(f=>f.group==='Money' && f.value>0);
+      const date=model.fields.find(f=>f.id==='saved');
+      const player=model.fields.find(f=>f.label==='Controlled character');
+      by('gameSummary').textContent=[date?.display,player?.display,
+        balance && balance.label+' '+balance.value.toLocaleString(),model.fields.length+' records',
+        slot==='Autosave'?'The next autosave can replace these edits.':''].filter(Boolean).join('   /   ');
       draft.clear();search.value='';draw();sync(message);
     }
     async function close(next){

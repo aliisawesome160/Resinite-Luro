@@ -67,6 +67,10 @@ def profile(valid=True):
     body+=struct.pack('<7I',0,3,0xce5ec358,hash32('BonusIDHash'),8,4,42)
     body+=struct.pack('<IIIB3x',hash32('Unlocked'),2,1,0)
     body+=struct.pack('<IIIB',hash32('IsValid'),2,1,valid)
+    return wrap(body)
+
+
+def wrap(body):
     raw=bytearray(16+528+3*16384+140)
     struct.pack_into('<4sII',raw,0,b'DSSS',2,16)
     struct.pack_into('<Q',raw,len(raw)-12,len(body))
@@ -79,7 +83,56 @@ def profile(valid=True):
     return seal()
 
 
+def story_data():
+    def words(*args):
+        return struct.pack('<'+'I'*len(args), *args)
+
+    def obj(cls, *fields):
+        return words(len(fields), cls)+b''.join(fields)
+
+    def number(name, value, kind=7):
+        return words(hash32(name), kind, 4, value)
+
+    def array(name, *entries):
+        return words(hash32(name), 0xffffffff, 17, 0, len(entries), 1)+b''.join(entries)
+
+    def hp():
+        return obj(0xe603ebf1, words(hash32('_IsSetuped'),2,1)+words(1),
+                   number('_CurrentHP',200), number('_CurrentMaxHP',500))
+
+    characters=array('_CharacterSaves',
+        obj(0x9d98c4ce, array('_StructureDatas',hp())),
+        obj(0x9d98c4ce, array('_StructureDatas',hp(),
+            obj(0x05cfdfb4,number('_ConsumptionAmmoCount',40,8)))))
+    labels=json.loads(Path('poc/dt_re9_labels.json').read_text())
+    def item(code):
+        return number('_ItemIDHash',int(next(k for k,v in labels.items() if v==code)),8)
+    ammo=item('it40_00_000')
+    loaded=obj(0x491d1396,ammo,number('_Stock',3))
+    chamber=obj(0x6b8482e9,number('_ChamberStock',1),
+                words(hash32('_AmountSaveData'),17)+loaded)
+    gun=obj(0xb00026aa,item('it10_00_003'),number('_Stock',1),array('_LoadingItems',chamber))
+    reserve=obj(0xb00026aa,ammo,number('_Stock',10))
+    inv=obj(0x6dc40103,number('_Moneys',50),array('_PanelItems',gun,reserve))
+    return wrap(words(0)+obj(1,words(hash32('_Data'),17)+obj(0xb3b29efb,characters),
+                words(hash32('_Inventory'),17)+obj(0x3a83076c,array('_InventoryData',inv))))
+
+
 class GameFields(unittest.TestCase):
+    def test_health_and_ammo(self):
+        raw=story_data()
+        result=process(raw)
+        fields={x['label']:x for x in result['fields']}
+        self.assertEqual(sum(x['group']=='Health' for x in result['fields']),1)
+        for name,value in [('Current HP',0),('Current HP',501),('B934 loaded',8),
+                           ('Handgun ammo reserve',51),('B934 chamber',0),('Ammo used',1)]:
+            self.assertRaises(ValueError,process,raw,{fields[name]['id']:value},result['digest'])
+        edits={fields[n]['id']:v for n,v in [('Current HP',500),('B934 loaded',7),('Handgun ammo reserve',50)]}
+        changed=process(raw,edits,result['digest'])
+        restored=process(base64.b64decode(changed['data']),
+                         {x['id']:x['value'] for x in fields.values() if x['id'] in edits},changed['digest'])
+        self.assertEqual(base64.b64decode(restored['data']),raw)
+
     def test_profile(self):
         raw=profile()
         result=process(raw)
