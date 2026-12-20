@@ -165,7 +165,7 @@
       if (!ordered.length) {
         const row = document.createElement('tr'), cell = document.createElement('td');
         row.className = 'console-locator-empty'; cell.colSpan = 8; cell.className = 'empty';
-        cell.textContent = uiText('No PlayStations found. Find PlayStations or connect by IPv4.');
+        cell.textContent = uiText('No PlayStations found. Choose “Scan network” or connect by IPv4.');
         row.appendChild(cell); tbody.appendChild(row);
       }
       update();

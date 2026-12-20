@@ -267,7 +267,7 @@
     }
 
     // Function = Actions Menu
-    function menuButton(getActions, key) {
+    function menuButton(getActions, key, hasActions) {
       const button = node('button', 'cmp-tree-action cmp-tree-actions', `${uiText('Actions')} ▾`);
       button.type = 'button'; button.dataset.treeFocus = `${key}:actions`;
       button.setAttribute('aria-haspopup', 'menu'); button.setAttribute('aria-expanded', 'false');
@@ -287,7 +287,7 @@
         }
       });
       buttons.push({ button, available: () => {
-        if (!menuAvailability.has(key)) menuAvailability.set(key, getActions().length > 0);
+        if (!menuAvailability.has(key)) menuAvailability.set(key, hasActions ? hasActions() : getActions().length > 0);
         return menuAvailability.get(key);
       } });
       return button;
@@ -325,7 +325,8 @@
         gameActionMenu: Boolean(options.gameActions),
         catalogueOnly: Boolean(options.catalogueOnly),
         actions: rows.map(({ entry, files }) => [(options.actions?.(entry) || []).length,
-          files.map((file) => (options.fileActions?.(entry, file) || options.actions?.(entry) || []).length)]),
+          // A file menu has one button regardless of its item count. Build actions on demand.
+          options.fileActionMenu ? null : files.map((file) => (options.fileActions?.(entry, file) || options.actions?.(entry) || []).length)]),
       });
       if (signature === nextSignature) { closeMenu(); syncSelection(); return; }
       signature = nextSignature; closeMenu(); stateVersion++; checks = []; buttons = []; selectedRows = [];
@@ -406,7 +407,8 @@
                   line.append(label, fileDate(file), node('span', 'cmp-tree-meta cmp-file-size', sizeText(file.size)));
                   if (items.length > 1 && current.inlineActionCount > 1 && file === files[0]) appendInlineActions(line, getActions, key);
                   if (current.fileActionMenu) {
-                    const button = menuButton(fileActions, `${key}:${identity}`);
+                    const button = menuButton(fileActions, `${key}:${identity}`, current.hasFileActions
+                      ? () => current.hasFileActions(getEntry(), getFile()) : null);
                     button.classList.add('cmp-file-actions');
                     line.appendChild(button);
                   }
@@ -543,7 +545,7 @@
     return {
       get active() { return active; }, applyLayout,
       setPage: (value) => { if (page !== value) { page = value; renderUsers(); } },
-      setRemote: (entries, names) => { remoteEntries = entries; users = names; renderUsers(); renderRemote(); renderUpload(); },
+      setRemote: (entries, names) => { remoteEntries = entries; users = names; renderUsers(); renderRemote(); },
       setFiles: (entries) => { localFiles = new Map(entries.map((entry) => [saveKey(entry), entry.files || []])); renderRemote(); renderUpload(); },
       setUpload: (value) => { uploadData = value; if (page === 'upload') renderUsers(); renderUpload(); },
       setLibrary: (value) => { libraryData = value; libraryBusy = Boolean(value.busy); localFilter = value.filter || ''; if (page === 'library') renderUsers(); renderLibrary(); },

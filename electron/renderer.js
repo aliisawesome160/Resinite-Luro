@@ -80,7 +80,8 @@ const downloadedEntryIds = new Set();
 let currentFileProgress = null;
 let fileProgressEnabled = false;
 let fileProgressTimer = null;
-const downloadProgressRows = new Map();
+// Track completed identities without retaining their data and detached log nodes.
+const seenProgressFiles = new Set();
 const cmpLayout = window.CmpSkin.createController(document, {
   remoteSelection: () => [...selectedEntryIds],
   toggleRemote: (ids, checked) => {
@@ -122,8 +123,10 @@ function updateCmpConnection() {
 // Function = Skin Layout
 const skinAppearance = window.SkinAppearance.create(document, window.saveTransfer, (enabled) => {
   if (!cmpLayout.applyLayout(enabled)) return;
-  if (!enabled) renderClassicSaveEntries();
-  updateSelection(); updateCmpConnection();
+  if (enabled) controls.entries.replaceChildren();
+  else cmpLayout.resetRemote();
+  renderSaveResults();
+  updateCmpConnection();
   document.dispatchEvent(new Event('cmp-layout-changed'));
 });
 byId('cmpOracleHost').addEventListener('input', () => setHelperHost(byId('cmpOracleHost').value, true));
@@ -708,18 +711,23 @@ function applyConsoleProfile() {
   updateCmpConnection();
 }
 
+const searchDownloads = window.DownloadSearch.createSearch();
 function saveEntriesMatchingSearch() {
-  return availableEntries.filter((entry) => entry.kind === 'save' && window.DownloadSearch.matches(entry, controls.saveSearch.value, availableUsers));
+  return searchDownloads(availableEntries, controls.saveSearch.value, availableUsers);
+}
+
+function visibleDownloadEntries() {
+  return cmpLayout.active ? cmpLayout.visibleRemoteEntries() : saveEntriesMatchingSearch();
 }
 
 function updateSelection() {
   const locked = transferStartLocked() || Boolean(activeTransfer);
   const count = selectedEntryIds.size;
-  const visible = cmpLayout.active ? cmpLayout.visibleRemoteEntries() : saveEntriesMatchingSearch();
-  const visibleSelected = visible.filter((entry) => selectedEntryIds.has(entry.id)).length;
-  controls.entryCount.textContent = cmpLayout.active ? uiText`${count} entries selected · ${visible.length} visible` : count
-    ? uiText`${count} of ${availableEntries.length} save(s) selected`
-    : uiText`${availableEntries.length} save(s); none selected`;
+  const visible = visibleDownloadEntries();
+  const visibleSelected = visible.filter(entry => selectedEntryIds.has(entry.id)).length;
+  controls.entryCount.textContent = count > visibleSelected
+    ? uiText`${count} selected · ${count - visibleSelected} hidden by filters`
+    : uiText`Selected ${count} · Visible ${visible.length}`;
   controls.selectAllEntries.checked = visibleSelected > 0 && visibleSelected === visible.length;
   controls.selectAllEntries.indeterminate = visibleSelected > 0 && visibleSelected < visible.length;
   controls.selectAllEntries.disabled = locked || !visible.length;
@@ -799,8 +807,8 @@ function status(message) {
 
 // Function = Log Line
 function appendLog(message) {
-  controls.log.appendChild(document.createTextNode(`${message}\n`));
-  controls.log.scrollTop = controls.log.scrollHeight;
+  const pinned = currentFileProgress?.complete ? null : currentFileProgress?.node;
+  window.ActivityLog.append(controls.log, message, pinned);
 }
 
 // Function = Remaining Time
@@ -829,7 +837,7 @@ function renderFileProgress(progress, ending = '') {
   const estimate = progress.waiting ? uiText('Waiting for data…')
     : `${speed}${progress.etaSeconds ? uiText`~${fileRemainingTime(progress.etaSeconds)} remaining` : uiText('Estimating time…')}`;
   const state = progress.complete ? uiText('Saved') : ending ? uiText(ending) : estimate;
-  progress.node.data = `[progress] ${progress.path}: ${received} / ${total} bytes (${percent}%) · ${state}\n`;
+  progress.node.data = window.ActivityLog.line(`[progress] ${progress.path}: ${received} / ${total} bytes (${percent}%) · ${state}`);
   log.scrollTop = follow ? log.scrollHeight : top;
 }
 
@@ -840,7 +848,7 @@ function endFileProgress(ending = 'Interrupted') {
   if (currentFileProgress && !currentFileProgress.complete) renderFileProgress(currentFileProgress, ending);
   currentFileProgress = null;
   fileProgressEnabled = false;
-  downloadProgressRows.clear();
+  seenProgressFiles.clear();
 }
 
 // Function = File Progress
@@ -852,14 +860,14 @@ function updateFileProgress(event) {
       || typeof event.complete !== 'boolean' || (event.complete && event.received !== event.total)
       || (requestedDownloadIds.length && !requestedDownloadIds.some(id => String(id) === String(event.entryId)))) return;
   const key = `${event.entryId}:${event.path}`;
-  let progress = downloadProgressRows.get(key);
-  if (progress && (progress !== currentFileProgress || progress.complete || event.total !== progress.total
-      || event.received < progress.received)) return;
+  let progress = currentFileProgress?.key === key ? currentFileProgress : null;
+  if (!progress && seenProgressFiles.has(key)) return;
+  if (progress && (progress.complete || event.total !== progress.total || event.received < progress.received)) return;
   if (!progress) {
     if (currentFileProgress && !currentFileProgress.complete) renderFileProgress(currentFileProgress, 'Interrupted');
-    progress = { ...event, node: document.createTextNode('') };
-    controls.log.appendChild(progress.node);
-    downloadProgressRows.set(key, progress);
+    progress = { ...event, key, node: document.createTextNode('') };
+    window.ActivityLog.addRow(controls.log, progress.node);
+    seenProgressFiles.add(key);
     currentFileProgress = progress;
   } else {
     progress.received = event.received;
@@ -1029,16 +1037,19 @@ function renderEntryTable(container, entries, emptyText) {
   }
 }
 
-// Function = Classic Save List
-function renderClassicSaveEntries() {
-  renderEntryTable(controls.entries, saveEntriesMatchingSearch(), 'No save entries match your search.');
+// Search only the displayed layout. Other content is independent of this filter.
+function renderSaveResults() {
+  const entries = saveEntriesMatchingSearch();
+  if (cmpLayout.active) {
+    cmpLayout.setRemote(entries.map(entry => ({ ...entry, downloaded: downloadedEntryIds.has(entry.id) })), availableUsers);
+  } else {
+    renderEntryTable(controls.entries, entries, 'No save entries match your search.');
+  }
+  updateSelection();
 }
 
-// Function = Inventory List
 function renderEntries() {
-  cmpLayout.setRemote(saveEntriesMatchingSearch().map(entry => ({ ...entry, downloaded: downloadedEntryIds.has(entry.id) })), availableUsers);
-  const others = availableEntries.filter((entry) => entry.kind !== 'save');
-  if (!cmpLayout.active) renderClassicSaveEntries();
+  const others = availableEntries.filter(entry => entry.kind !== 'save');
   byId('otherBlock').hidden = !others.length;
   for (const [kind, block, control] of [
     ['app', 'appBlock', controls.appEntries],
@@ -1050,9 +1061,9 @@ function renderEntries() {
     byId(block).hidden = !entries.length;
     renderEntryTable(control, entries, `No ${kind} entries were found.`);
   }
-  updateSelection();
+  renderSaveResults();
 }
-controls.saveSearch.addEventListener('input', renderEntries);
+controls.saveSearch.addEventListener('input', renderSaveResults);
 
 // Function = Clear Browser
 function clearDownloadBrowser() {
@@ -1070,14 +1081,10 @@ function clearDownloadBrowser() {
   controls.saveSearch.value = '';
   byId('saveBrowser').hidden = true;
   cmpLayout.resetRemote();
-  renderClassicSaveEntries();
+  controls.entries.replaceChildren();
   renderEntries();
 }
 
-// Function = Refresh Storage
-function refreshDownloadedStorage() {
-  document.dispatchEvent(new Event('save-storage-updated'));
-}
 
 // Function = Download Accounts
 function captureDownloadedAccounts(event) {
@@ -2081,12 +2088,12 @@ async function openDownloadLocation(entryId) {
   }
 }
 controls.selectAllEntries.addEventListener('change', () => {
-  if (accountClosing) return;
+  if (accountClosing || controls.selectAllEntries.disabled) return;
   selectedEntryIds.clear();
   if (controls.selectAllEntries.checked) {
-    for (const entry of (cmpLayout.active ? cmpLayout.visibleRemoteEntries() : availableEntries)) selectedEntryIds.add(entry.id);
+    for (const entry of visibleDownloadEntries()) selectedEntryIds.add(entry.id);
   }
-  renderEntries();
+  renderSaveResults();
 });
 controls.uploadBtn.addEventListener('click', () => startUpload());
 // Read the user list on the PS5 again (a user added to the PS5, or one the
@@ -2253,10 +2260,10 @@ function receiveTransferEvent(event) {
     }
     for (const id of event.entryIds || requestedDownloadIds) downloadedEntryIds.add(id);
     controls.metadata.value = transferMetadata();
-    renderEntries();
     status(transferStatus(event));
     controls.powerBtn.hidden = true;
-    refreshDownloadedStorage();
+    // The following entries event redraws the table. A batch refreshes inside show().
+    if (!DownloadEdit.batch) void refreshPublishedSaves();
   }
   if (event.type === 'done' && event.metadataOnly) {
     downloadedAccountOffers.clear();
@@ -2300,7 +2307,6 @@ function receiveTransferEvent(event) {
     if (mode === 'download') {
       dataTransferArmedHost = event.consoleDisconnected ? null : host;
       controls.metadata.value = transferMetadata();
-      refreshDownloadedStorage();
     }
     if (mode === 'download' && event.published?.length) DownloadEdit.capture(event,availableEntries,requestedDownloadIds);
     const edit = mode === 'finish' ? DownloadEdit.pending : null;
@@ -2311,6 +2317,7 @@ function receiveTransferEvent(event) {
     controls.powerBtn.hidden = true;
     if (edit) void openDownloadedSave(edit);
     else if (batch) void DownloadEdit.show(batch);
+    else if (mode === 'download') void refreshPublishedSaves();
     if (mode === 'download' || mode === 'finish') offerDownloadedAccounts();
     else downloadedAccountOffers.clear();
   }

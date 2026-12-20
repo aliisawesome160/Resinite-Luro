@@ -156,7 +156,7 @@
             </div>
           </div>
         </div>
-      <details id="versionNotes" class="card versionNotes"><summary id="homeVersion">What changed</summary><p>New in 0.8.1 &middot; Requiem now shows in-game dates, player health, loaded rounds, reserve stacks and supplies. Heal players or fill supported ammo. History counters are read-only.</p><p>New in 0.8.0 &middot; Supported Requiem and GTA VI files open with current game values, category cards and verified local edits. Open Requiem's system profile for clear points and customization. Keep a backup. Other layouts use the advanced editor.</p><p>Fixed a Windows update error caused by the uninstaller icon. Downloads now open Save editor. Confirm Finish &amp; edit to restart the PS5 and decrypt your working copy. Single editable files open automatically. Try the new slot picker and pin verified values to cards in the editor. Saves now show the game name and title ID in the editor and transfer confirmation. The console browser recognizes Grand Theft Auto VI and individual Resident Evil titles. In Save editor, use More to move a game and its local backups to the Recycle Bin.</p></details>
+      <details id="versionNotes" class="card versionNotes"><summary id="homeVersion">What changed</summary><p>New in 0.8.2 &middot; Select visible applies to filtered results. Use Show error to find invalid values. Searches and backup refreshes do less work, and each activity log keeps the most recent 500 entries.</p><p>New in 0.8.1 &middot; Requiem now shows in-game dates, player health, loaded rounds, reserve stacks and supplies. Heal players or fill supported ammo. History counters are read-only.</p><p>New in 0.8.0 &middot; Supported Requiem and GTA VI files open with current game values, category cards and verified local edits. Open Requiem's system profile for clear points and customization. Keep a backup. Other layouts use the advanced editor.</p><p>Fixed a Windows update error caused by the uninstaller icon. Downloads now open Save editor. Confirm Finish &amp; edit to restart the PS5 and decrypt your working copy. Single editable files open automatically. Try the new slot picker and pin verified values to cards in the editor. Saves now show the game name and title ID in the editor and transfer confirmation. The console browser recognizes Grand Theft Auto VI and individual Resident Evil titles. In Save editor, use More to move a game and its local backups to the Recycle Bin.</p></details>
       </section>
       <section id="vaultPage" class="page" hidden data-i18n-skip>
         <div class="page-header"><div class="eyebrow">LOCAL STORAGE &nbsp; / &nbsp; SHA-256</div><h2>Backups</h2>
@@ -201,7 +201,7 @@
             <input id="saveSearch" type="search" placeholder="Title, title ID, user, or entry ID" spellcheck="false">
           </label>
           <div class="browser-actions">
-            <label class="checkbox"><input id="selectAllEntries" type="checkbox" disabled> Select all</label>
+            <label class="checkbox"><input id="selectAllEntries" type="checkbox" disabled> Select visible</label>
             <span id="entryCount">No items selected</span>
             <button id="downloadSelectedBtn" type="button" disabled>Download selected</button>
           </div>
@@ -649,7 +649,7 @@
               <li>Windows: Settings → Network &amp; internet → your network → Private network.</li>
               <li>macOS: System Settings → Privacy &amp; Security → Local Network → turn GarlicTransfer on.</li>
               <li>Linux: open TCP 1004-1005 and UDP 1006 in ufw or firewalld.</li>
-              <li>Still nothing: restart the router and the PS5, then click “Find PlayStations” again.</li>
+              <li>If no console appears, restart the router and PS5, then choose “Scan network” again.</li>
             </ol>
           </details>
         </div>
@@ -717,10 +717,10 @@
         <details class="card faq">
           <summary>How do I make my first transfer?</summary>
           <ol>
-            <li>Settings → Oracle: authorize this installation with your GarlicSaves account.</li>
-            <li>Console: click “Find PlayStations”, choose your PS5 and pair it if the app asks.</li>
-            <li>Download: browse the saves of the PS5 and download the ones you want. They go to the Library.</li>
-            <li>Upload: choose the PS5 user and the saves, then click “Upload”.</li>
+            <li>In Console hub, choose “Connect GarlicSaves” to authorize this PC.</li>
+            <li>Choose “Scan network”, select your PS5 and follow any pairing prompts.</li>
+            <li>In Download, select the saves you want. Downloaded copies open in Save editor.</li>
+            <li>In Send back, choose “Prepare upload” and review the save and destination before confirming.</li>
           </ol>
         </details>
 
@@ -755,7 +755,7 @@
 
         <details class="card faq">
           <summary>Can I upload a PS4 save?</summary>
-          <p>Yes. On the Upload page, click “Add external save…”, choose the save, then enter its game ID: CUSA and five digits, for example CUSA12345. The PS5 keeps it as a PS4 save, for the PS4 version of the game. PS5 games use PPSA.</p>
+          <p>This preview only sends supported PS5 saves back to their original console and account.</p>
         </details>
 
         <details class="card faq">
@@ -766,7 +766,7 @@
         <h3 class="help-group">Library and save editing</h3>
         <details class="card faq">
           <summary>Where are my saves on this PC?</summary>
-          <p>In “Documents\GarlicTransfer” by default. You can choose another folder in “Settings → Save storage”.</p>
+          <p>By default, look in Documents\Resinite Luro. You can change the folder in Settings → Save storage.</p>
         </details>
 
         <details class="card faq">
@@ -1105,6 +1105,7 @@
   <script src="ui_actions.js"></script>
   <script src="theme_layout.js"></script>
   <script src="skin_appearance.js"></script>
+  <script src="activity_log.js"></script>
   <script src="download_search.js"></script>
   <script src="console_info.js"></script>
   <script src="console_locator.js"></script>
@@ -1131,6 +1132,7 @@
     <div id="gameNav"><nav></nav><input type="search" placeholder="Find a stat or ID" aria-label="Find a stat or ID"></div>
     <div id="gameScroll"><div id="gameHint"></div><div id="gameCards"></div><footer class="gameCredit" data-i18n-skip>Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage">https://github.com/NotHGM/save-garage</a>)<br>Luro uses a modified, unofficial version of Save Garage. Independent of NotHGM.</footer></div>
     <div id="gameActions"><button id="gameAdvanced">Advanced</button><span role="status"></span>
+      <button id="gameShowInvalid" type="button" hidden>Show error</button>
       <button id="gameUndo">Reset</button><button id="gameApply">Save changes</button></div>
   </dialog>
   <script src="game_form.js"></script>

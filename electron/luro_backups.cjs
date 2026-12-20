@@ -17,10 +17,16 @@ async function scan(root) {
     for(const account of await directories(path.join(base,host),/^[a-f0-9]{16}$/i))
       for(const title of await directories(path.join(base,host,account),/^PPSA\d{5}$/)){
         const parent=path.join(base,host,account,title);
-        for(const name of await directories(parent,/^save-[\w-]+$/)){
-          const dir=path.join(parent,name), stat=await fs.stat(dir);
-          const id=createHash('sha256').update(dir).digest('hex');
-          result.push({id,dir,host,account,title,date:stat.birthtimeMs});
+        const names=await directories(parent,/^save-[\w-]+$/);
+        // Limit outstanding filesystem requests even for large backup folders.
+        for(let start=0;start<names.length;start+=8){
+          const batch=await Promise.all(names.slice(start,start+8).map(async name=>{
+            const dir=path.join(parent,name), stat=await fs.lstat(dir);
+            if(!stat.isDirectory() || stat.isSymbolicLink())throw Error('Backup folder changed.');
+            const id=createHash('sha256').update(dir).digest('hex');
+            return {id,dir,host,account,title,date:stat.birthtimeMs};
+          }));
+          result.push(...batch);
         }
       }
   return result.sort((a,b)=>b.date-a.date);
@@ -55,4 +61,38 @@ async function verifyBackup(record){
   }
   return results;
 }
-module.exports={scan,verifyBackup};
+// Keep only the most recent listing. Never trust a path from the renderer or
+// reuse a previous verification result when a user checks a backup.
+function createBackupList() {
+  let currentRoot, records = new Map(), revision = 0;
+  async function list(root) {
+    const request = ++revision;
+    records.clear();
+    currentRoot = undefined;
+    const items = await scan(root);
+    if (request === revision) {
+      currentRoot = root;
+      records = new Map(items.map(item => [item.id, item]));
+    }
+    return items;
+  }
+
+  async function lookup(root, id) {
+    const item = records.get(id);
+    const request = revision;
+    if (!item || currentRoot !== root) throw Error('Refresh backups and try again.');
+    let folder = root;
+    for (const part of ['Luro Backups', item.host, item.account, item.title, path.basename(item.dir)]) {
+      folder = path.join(folder, part);
+      const stat = await fs.lstat(folder);
+      if (!stat.isDirectory() || stat.isSymbolicLink() || (folder === item.dir && stat.birthtimeMs !== item.date)) {
+        throw Error('Backup folder changed. Refresh backups and try again.');
+      }
+    }
+    if (revision !== request || records.get(id) !== item) throw Error('Refresh backups and try again.');
+    return item;
+  }
+  return {list, lookup};
+}
+
+module.exports={scan,verifyBackup,createBackupList};

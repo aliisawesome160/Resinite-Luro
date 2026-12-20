@@ -4,10 +4,16 @@
  document.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>go(b.dataset.route));
  const list=el('vaultItems'), note=el('vaultNote');
  const text=(tag,value)=>{const n=document.createElement(tag);n.textContent=value;return n};
+ let revision=0;
  async function refresh(){
-   list.replaceChildren();note.textContent='Reading backup folders…';
+   const request=++revision;
+   el('vaultRefresh').disabled=true;
+   list.replaceChildren();
+   note.textContent='Reading backup folders…';
    try{
      const saves=await window.luroVault.list();
+     if(request!==revision)return;
+     const rows=document.createDocumentFragment();
      note.textContent=saves.length?saves.length+' backup'+(saves.length===1?'':'s')+' • newest first':'No backups yet. Download a save to create your first one.';
      for(const s of saves){
        const row=text('article','');row.className='card vaultRow';
@@ -25,9 +31,15 @@
          finally{check.disabled=false}
        };
        open.onclick=async()=>{try{await window.luroVault.open(s.id)}catch{state.textContent='Check privacy mode and the save folder.'}};
-       info.append(state);row.append(info,check,open);list.append(row);
+       info.append(state);row.append(info,check,open);rows.append(row);
      }
-   }catch{note.textContent='Cannot read backups. Check your save folder in Settings.'}
+     list.replaceChildren(rows);
+   }catch{
+     if(request!==revision)return;
+     note.textContent='Cannot read backups. Check your save folder in Settings.';
+   }finally{
+     if(request===revision)el('vaultRefresh').disabled=false;
+   }
  }
  el('vaultRefresh').onclick=refresh;
  document.querySelector('[data-page="vault"]').addEventListener('click',refresh);

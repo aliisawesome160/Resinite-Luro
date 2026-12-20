@@ -64,7 +64,11 @@
       note.textContent='Checking downloaded saves...';
       area.scrollIntoView({block:'nearest'});
       try{
-        const inventory=await window.saveTransfer.storageInventory();
+        // The library and the arrival cards describe the same completed download.
+        // Opening a file still requests a fresh inventory before acting on a choice.
+        const request=window.saveTransfer.storageInventory();
+        void refreshPublishedSaves(request);
+        const inventory=await request;
         if(api.batch!==batch || accountClosing)return;
         choices=publishedFiles(batch,inventory);
         const finish=browseSessionActive;
@@ -85,8 +89,9 @@
         if(finish && choices.length===1 && currentPage==='library' && !decryptedWorkspace &&
            !document.querySelector('dialog[open]'))void finishDownloadSession(choices[0]);
       }catch(error){
+        if(api.batch!==batch || accountClosing)return;
         area.classList.add('withLibrary');
-        if(api.batch===batch)note.textContent='Could not load downloaded saves. '+error.message;
+        note.textContent='Could not load downloaded saves. '+error.message;
       }
     },
     shortcuts(saves){

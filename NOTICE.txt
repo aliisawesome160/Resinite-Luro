@@ -1,4 +1,4 @@
-Resinite Luro 0.8.1 - Windows preview, 2026-12-17
+Resinite Luro 0.8.2 - Windows preview, 2026-12-20
 Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 Unofficial modified version, independent of NotHGM. Selected JSAV reader and editing code
 from 81bd97797038f153862b645191b6e7fe57ac8841, reduced to local operations.

@@ -4,7 +4,7 @@ const zlib = require('node:zlib');
 const {displayName}=require('./game_identity.js');
 const dataDir=process.versions.electron ? require('./paths.cjs').dataDir : path.join(__dirname,'..','data');
 
-const titles = new Map();
+const catalogs = new Map();
 
 // Function = Read List
 // Packaged builds carry the lists gzipped (build/after_pack.cjs); a source
@@ -15,16 +15,24 @@ function readList(filename, dir = dataDir) {
   return zlib.gunzipSync(fs.readFileSync(`${plain}.gz`)).toString('utf8');
 }
 
-for (const filename of ['PS5_Titles.tsv', 'PS4_Titles.tsv']) {
-  const contents = readList(filename);
+// Load each offline catalog once, only when its first title is requested.
+function catalog(platform) {
+  if (catalogs.has(platform)) return catalogs.get(platform);
+  const titles = new Map();
+  const contents = readList(platform + '_Titles.tsv');
   for (const line of contents.split(/\r?\n/).slice(1)) {
     const [titleId, , name] = line.split('\t', 3);
     if (titleId && name) titles.set(titleId.split('_', 1)[0].toUpperCase(), titleId.startsWith('PPSA') ? displayName(name) : name);
   }
+  catalogs.set(platform, titles);
+  return titles;
 }
 
 function titleName(titleId) {
-  return titles.get(String(titleId || '').trim().toUpperCase().replace(/^((?:PPSA|CUSA)\d{5})_\d{2}$/,'$1')) || 'Unknown title';
+  const key = String(titleId || '').trim().toUpperCase().replace(/^((?:PPSA|CUSA)\d{5})_\d{2}$/,'$1');
+  if (key.startsWith('PPSA')) return catalog('PS5').get(key) || 'Unknown title';
+  if (key.startsWith('CUSA')) return catalog('PS4').get(key) || 'Unknown title';
+  return 'Unknown title';
 }
 
 function supported(id) {
