@@ -150,8 +150,7 @@ function myStatus(message) {
 }
 
 function myLog(message) {
-  myControls.mySavesLog.textContent += `${message}\n`;
-  myControls.mySavesLog.scrollTop = myControls.mySavesLog.scrollHeight;
+  window.ActivityLog.append(myControls.mySavesLog, message);
 }
 
 const pendingAccountOffers = new Map(), dismissedDownloadAccounts = new Set();
@@ -639,12 +638,9 @@ const classicLibraryTree = window.SaveTreeBridge.library({
 });
 
 // Function = Search Saves
+const searchLibrary = window.DownloadSearch.createSearch({ local: true });
 function searchedMySaves() {
-  const query = myControls.mySavesSearch.value;
-  if (!query.trim()) return mySaves;
-  return mySaves.filter((save) => window.DownloadSearch.matches(
-    { ...save.entry, files: [save.file] }, query, cmpLocalUsers,
-  ));
+  return searchLibrary(mySaves, myControls.mySavesSearch.value, cmpLocalUsers);
 }
 
 // Function = Count Titles
@@ -832,11 +828,11 @@ function selectMySave(save) {
 }
 
 // Function = Storage Loading
-async function loadSaveStorage({ background = false } = {}) {
+async function loadSaveStorage({ background = false, inventoryRequest } = {}) {
   const request = ++storageRequest;
   const root = profileRoot || options().profileRoot;
   updateSaveStoragePath();
-  const inventory = await window.saveTransfer.storageInventory();
+  const inventory = await (inventoryRequest || window.saveTransfer.storageInventory());
   if (request !== storageRequest || root !== (profileRoot || options().profileRoot) || accountClosing || (background && mySaveOperation)) return false;
   const switching = loadedLocalPath !== inventory.root;
   if (background && switching && decryptedWorkspace) return false;
@@ -1803,8 +1799,9 @@ myControls.removeLocalGame.addEventListener('click',()=>{
     selectedLocalSave=null;
     myControls.selectedSavePanel.hidden=true;
     goToLibraryStep(0);
-    storageInventory=null;
-    mySaves=[];
+    storageInventory = { root: loadedLocalPath, entries: [], users: [], warnings: [] };
+    mySaves = [];
+    cmpLocalUsers = [];
     renderMySaves();
     await refreshMySaves();
     myStatus('Local game data and Luro backups moved to the Recycle Bin. PS5 and cloud saves unchanged.');
@@ -2425,10 +2422,10 @@ async function refreshReplacedSave() {
 document.addEventListener('local-save-replaced', () => { void refreshReplacedSave(); });
 
 // Function = Refresh Published Saves
-async function refreshPublishedSaves() {
+async function refreshPublishedSaves(inventoryRequest) {
   if (mySaveOperation || accountClosing) return false;
   const root = profileRoot || options().profileRoot, operation = myOperationSequence, revision = myStatusRevision;
-  const refresh = loadSaveStorage({ background: true }), request = storageRequest;
+  const refresh = loadSaveStorage({ background: true, inventoryRequest }), request = storageRequest;
   try { return await refresh; }
   catch (error) {
     myLog(`Could not refresh Save storage: ${error.message}`);
@@ -2439,7 +2436,6 @@ async function refreshPublishedSaves() {
     return false;
   }
 }
-document.addEventListener('save-storage-updated', () => { void refreshPublishedSaves(); });
 
 function saveOperationStatus(message) {
   let match = /^(Preparing) (decrypt|encrypt|resign)…$/.exec(message);

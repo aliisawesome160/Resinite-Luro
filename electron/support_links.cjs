@@ -3,7 +3,8 @@
 const SUPPORT_LINKS = Object.freeze([
   Object.freeze({ id: 'earthonion', label: 'earthonion on Ko-fi', detail: 'GarlicTransfer and GarlicSaves hosting', url: 'https://ko-fi.com/earthonion' }),
   Object.freeze({ id: 'rival960', label: 'Rival960 on Ko-fi', detail: 'GarlicTransfer contributor', url: 'https://ko-fi.com/rival960' }),
-  Object.freeze({ id: 'repository', label: 'Source code and releases', detail: 'earthonion/GarlicTransfer', url: 'https://github.com/earthonion/GarlicTransfer' }),
+  Object.freeze({ id: 'repository', label: 'Source code and releases', detail: 'aliisawesome160/Resinite-Luro', url: 'https://github.com/aliisawesome160/Resinite-Luro' }),
+  Object.freeze({ id: 'upstream', label: 'GarlicTransfer source code', detail: 'earthonion/GarlicTransfer', url: 'https://github.com/earthonion/GarlicTransfer' }),
 ]);
 
 // Function = Support Link

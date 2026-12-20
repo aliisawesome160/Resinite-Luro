@@ -173,7 +173,7 @@
         await api.networkRepair();
         status.textContent = uiText('Network repaired. Checking again…');
         await run();
-        status.textContent = uiText('Network repaired. Click “Find PlayStations” on the Console page.');
+        status.textContent = uiText('Network repaired. Choose “Scan network” in Console hub.');
       } catch (error) {
         status.textContent = uiText`The repair did not finish: ${error.message}`;
       } finally {

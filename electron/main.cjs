@@ -1282,7 +1282,7 @@ ipcMain.handle('help:bug-report', async (event, log, problem) => {
   shell.showItemInFolder(result.filePath);
   return { name: path.basename(result.filePath), bytes: data.length };
 });
-ipcMain.handle('help:open-issues', () => shell.openExternal('https://github.com/earthonion/GarlicTransfer/issues/new'));
+ipcMain.handle('help:open-issues', () => shell.openExternal('https://github.com/aliisawesome160/Resinite-Luro/issues/new'));
 // A code the PS5 showed (CE-…, NW-…) on the GarlicSaves error lookup.
 ipcMain.handle('help:error-lookup', (_event, code) => {
   const url = ps5Errors.lookupUrl(code);
@@ -1622,12 +1622,15 @@ ipcMain.handle('skins:open', async () => {
 });
 
 const luroVault = require('./luro_backups.cjs');
+const backupList = luroVault.createBackupList();
 ipcMain.handle('luro:backups',async (event, action, id)=>{
   requireNetworkWindow(event);
-  const items=await luroVault.scan(configuredStorageRoot());
-  if(action==='list') return items.map(({id,title,date})=>({id,title,date,game:titleName(title)}));
-  const selected=items.find(item=>item.id===id);
-  if(!selected) throw Error('Refresh backups and try again.');
+  const root = configuredStorageRoot();
+  if(action==='list') {
+    const items = await backupList.list(root);
+    return items.map(({id,title,date})=>({id,title,date,game:titleName(title)}));
+  }
+  const selected = await backupList.lookup(root, id);
   if(action==='check') return luroVault.verifyBackup(selected);
   if(action==='open' && !loadSettings().youtubeMode){
     if(await shell.openPath(selected.dir)) throw Error('Folder unavailable');

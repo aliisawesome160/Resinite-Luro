@@ -155,6 +155,8 @@
       index(saves, allSaves);
       const selectedKey = selected ? fileKey(selected.entry, selected.file) : null;
       layout.setLibrary({ entries, users, filter, busy, emptyText, fileActionMenu: true,
+        // Each library file offers at least the Select action.
+        hasFileActions: (entry, file) => Boolean(entry && file && savesByFile.has(fileKey(entry, file))),
         files: (entry) => filesByEntry.get(tree.saveKey(entry)) || [],
         selectedFile: (entry, file) => selectedKey === fileKey(entry, file),
         onOpen: (entry, file) => {

@@ -13,23 +13,30 @@
     const cards=by('gameCards'), hint=by('gameHint'), apply=by('gameApply');
     const status=dialog.querySelector('[role=status]');
     const slot=window.Studio.slot(model.game,file.path);
-    let group=model.fields[0].group, draft=new Map(), busy=false;
+    const showInvalid=by('gameShowInvalid');
+    let group=model.fields[0].group, draft=new Map(), busy=false, invalidField;
     const valid=(f,n)=>Number.isSafeInteger(n) && n>=f.min && n<=f.max;
     const value=f=>draft.has(f.id)?draft.get(f.id):f.value;
     function sync(message){
-      const invalid=model.fields.some(f=>draft.has(f.id) && !valid(f,value(f)));
+      invalidField=model.fields.find(f=>draft.has(f.id) && !valid(f,value(f)));
       dirty(busy || draft.size>0);
-      apply.disabled=busy || !draft.size || invalid;
+      apply.disabled=busy || !draft.size || Boolean(invalidField);
       by('gameUndo').disabled=busy || !draft.size;
-      status.textContent=message || (invalid?'Check the highlighted values.':draft.size?
+      showInvalid.hidden=!invalidField;
+      status.textContent=message || (invalidField?'Check '+invalidField.label+' in '+invalidField.group+'.':draft.size?
         draft.size+' pending change'+(draft.size===1?'':'s'):'Local working copy');
     }
     function change(f,n,card){
       if(n===f.value)draft.delete(f.id);
       else draft.set(f.id,n);
-      card.classList.toggle('changed',draft.has(f.id));
-      card.classList.toggle('invalid',!valid(f,n));
+      mark(f,card);
       sync();
+    }
+    function mark(f,card){
+      card.classList.toggle('changed',draft.has(f.id));
+      const invalid=draft.has(f.id) && !valid(f,value(f));
+      card.classList.toggle('invalid',invalid);
+      card.querySelector('input, select')?.setAttribute('aria-invalid',String(invalid));
     }
     function card(f){
       const box=node('article','');
@@ -56,7 +63,8 @@
           button('Max',()=>set(f.max)),button('Undo',()=>set(f.value)));
         box.append(input,row,node('small','Saved '+f.value.toLocaleString()+'  /  Editor cap '+f.max.toLocaleString()));
       }
-      if(draft.has(f.id))change(f,value(f),box);
+      // Painting an existing draft must not mutate it or revalidate every other card.
+      if(draft.has(f.id))mark(f,box);
       cards.append(box);
     }
     function draw(){
@@ -114,21 +122,44 @@
       dirty(false);dialog.close();
       if(next)await next();
     }
+    function release(){
+      // A delayed close event may arrive after opening the next file.
+      if(dialog.open || dialog.onclose!==release)return;
+      dialog.onclose=dialog.oncancel=search.oninput=apply.onclick=null;
+      by('gameClose').onclick=by('gameAdvanced').onclick=by('gameUndo').onclick=showInvalid.onclick=null;
+      draft.clear();
+      cards.replaceChildren();nav.replaceChildren();hint.replaceChildren();
+      search.value='';dialog.inert=false;
+      for(const id of ['gameHeading','gameSlot','gameSummary'])by(id).textContent='';
+      status.textContent='';
+    }
+    dialog.onclose=release;
     dialog.oncancel=e=>{e.preventDefault();close()};
     by('gameClose').onclick=()=>close();
     by('gameAdvanced').onclick=()=>close(advanced);
     by('gameUndo').onclick=()=>refresh();
+    showInvalid.onclick=()=>{
+      if(!invalidField || busy)return;
+      group=invalidField.group;
+      search.value='';
+      draw();
+      cards.querySelector('[aria-invalid="true"]')?.focus();
+    };
     search.oninput=draw;
     apply.onclick=async()=>{
       if(apply.disabled || busy)return;
       busy=true;dialog.inert=true;sync('Verifying changes...');
       try{
         const result=await window.saveEditor.game({root,path:file.path,digest:model.digest,changes:Object.fromEntries(draft)});
+        if(dialog.onclose!==release || !dialog.open)return;
         if(!result.workspace)throw Error();
         model=result;saved(result.workspace);
         refresh('Saved locally. Close to continue to Save & encrypt.');
-      }catch{status.textContent='Could not verify changes. Reopen the file and check the values.'}
-      finally{busy=false;dialog.inert=false;sync(status.textContent)}
+      }catch{
+        if(dialog.onclose===release)status.textContent='Could not verify changes. Reopen the file and check the values.';
+      }finally{
+        if(dialog.onclose===release){busy=false;dialog.inert=false;sync(status.textContent)}
+      }
     };
     refresh();dialog.showModal();
   }
