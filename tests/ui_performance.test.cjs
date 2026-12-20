@@ -154,6 +154,36 @@ test('invalid edits remain reachable across searches and closing releases the ed
   assert.equal(by('gameApply').disabled, true);
 });
 
+test('switching layouts releases the hidden save tree and keeps the current filter', async t => {
+  const owner = '1234567890abcdef';
+  const files = Array.from({length: 40}, (_, i) => ({file: 'slot-' + i, size: 100}));
+  const entry = {id: 1, owner, title: 'PPSA01547', name: 'Example', kind: 'save', files};
+  const {window, by} = app(t, {
+    getSkins: async () => ({skins: [{id:'alternate', name:'Alternate'}], warnings: []}),
+    getSkinMascot: async () => ({}),
+    saveSettings: async () => {},
+    storageInventory: async () => ({root:'test', entries:[entry], users:[]}),
+  });
+  await settle();
+  await window.loadSaveStorage();
+  const classic = by('classicLibraryTree'), alternate = by('cmpLibraryTree');
+  assert.equal(classic.querySelectorAll('.cmp-file').length, 40);
+  async function choose(layout) {
+    by('uiLayout').value = layout;
+    by('uiLayout').dispatchEvent(new window.Event('change'));
+    await settle();
+  }
+  await choose('alternate');
+  assert.equal(alternate.querySelectorAll('.cmp-file').length, 40);
+  assert.equal(classic.childElementCount, 0);
+  by('mySavesSearch').value = 'slot-39';
+  by('mySavesSearch').dispatchEvent(new window.Event('input'));
+  await choose('classic');
+  assert.equal(alternate.childElementCount, 0);
+  assert.equal(classic.querySelectorAll('.cmp-file').length, 1);
+  assert.match(classic.textContent, /slot-39/);
+});
+
 test('the tree creates file actions only when the menu opens', async t => {
   const { window, by } = app(t);
   await settle();

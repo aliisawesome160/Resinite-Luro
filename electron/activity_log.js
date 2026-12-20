@@ -5,7 +5,13 @@
 
   function line(message) {
     const text = String(message);
-    return (text.length > maxLength ? text.slice(0, maxLength - 1) + '…' : text) + '\n';
+    // Join copies the line in V8. A slice plus a newline can keep the entire
+    // source buffer alive, even for a short line split from a large batch.
+    if (text.length <= maxLength) return [text, '\n'].join('');
+    let end = maxLength - 1;
+    const last = text.charCodeAt(end - 1);
+    if (last >= 0xd800 && last <= 0xdbff) end--;
+    return [text.slice(0, end), '\u2026\n'].join('');
   }
 
   function addRow(log, row, pinned) {

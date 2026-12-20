@@ -622,15 +622,13 @@ function renderLocalUsers(ids, users) {
 }
 
 // Function = Local Tree
-const libraryTree = window.SaveTreeBridge.library({
-  layout: cmpLayout, onOpen: (save) => selectMySave(save),
-  getActions: localSaveActions,
-  getGameActions: localGameActions,
-  isBusy: saveControlsBlocked,
-});
+// Both skins use the same file index. Only the visible skin needs a rendered tree.
 const classicTreeLayout = window.CmpSkin.createTree(document.getElementById('classicLibraryTree'));
-const classicLibraryTree = window.SaveTreeBridge.library({
-  layout: { setLibrary: (value) => classicTreeLayout.render(value) },
+const libraryTree = window.SaveTreeBridge.library({
+  layout: { setLibrary(value) {
+    if (cmpLayout.active) cmpLayout.setLibrary(value);
+    else classicTreeLayout.render(value);
+  } },
   onOpen: (save) => selectMySave(save),
   getActions: localSaveActions,
   getGameActions: localGameActions,
@@ -764,25 +762,14 @@ function renderMySaves() {
   myControls.mySavesSearchCount.hidden = !query || !mySaves.length;
   myControls.mySavesSearchCount.textContent = query
     ? uiText`· ${searched.length} of ${mySaves.length} saves in ${myTitleCount(searched)} titles` : '';
-  if (cmpLayout.active) {
-    libraryTree.render({ saves: searched, allSaves: mySaves, users: cmpLocalUsers,
-      filter: myControls.localUserSelect.value.toLowerCase(), busy: saveControlsBlocked(), selected: selectedLocalSave,
-      emptyText: query && mySaves.length ? uiText`No saves match “${query}”.` : undefined });
-    return;
-  }
-  renderClassicMySaves(searched, query);
-}
-
-// Function = Render Classic Saves
-function renderClassicMySaves(saves, query) {
-  classicLibraryTree.render({
-    saves,
+  libraryTree.render({
+    saves: searched,
     allSaves: mySaves,
     users: cmpLocalUsers,
     filter: myControls.localUserSelect.value.toLowerCase(),
     busy: saveControlsBlocked(),
     selected: selectedLocalSave,
-    emptyText: query && mySaves.length ? uiText`No saves match “${query}”.` : emptyLocalMessage(),
+    emptyText: query && mySaves.length ? uiText`No saves match “${query}”.` : (cmpLayout.active ? undefined : emptyLocalMessage()),
   });
 }
 
@@ -2462,7 +2449,11 @@ window.saveEditor.onEvent((event) => {
 });
 
 // Refresh alternate layout.
-document.addEventListener('cmp-layout-changed', renderMySaves);
+document.addEventListener('cmp-layout-changed', () => {
+  if (cmpLayout.active) classicTreeLayout.clearState();
+  else cmpLayout.resetLibrary();
+  renderMySaves();
+});
 
 Studio.accounts(myControls.localUserSelect);
 const valueTools = window.ValueEditor.mount(document,{
