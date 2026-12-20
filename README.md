@@ -1,6 +1,14 @@
 # Resinite Luro
 
-Windows x64 preview 0.8.1 for personal, offline Grand Theft Auto VI and Resident Evil PS5 story saves. Built on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) under GPLv3. See NOTICE.txt and LICENSE.
+Windows x64 preview 0.8.2 for personal, offline Grand Theft Auto VI and Resident Evil PS5 story saves. Built on [GarlicTransfer](https://github.com/earthonion/GarlicTransfer) under GPLv3. See NOTICE.txt and LICENSE.
+
+## What's new in 0.8.2
+
+- **Download** now selects only the visible search results when you use **Select visible**. The count tells you if a filter hides any previously selected saves.
+- **Save editor** can take you straight to an invalid field with **Show error**, even when a search hides it. Closing the editor releases the previous form and its event handlers.
+- **Backups** ignores out-of-order refreshes. Opening or checking a backup rechecks its folder without rescanning every other backup. **Check files** still reads and verifies the selected files each time.
+- Searches reuse an index for the current list. The app loads each platform's title catalog on demand, builds file menus when opened, and shares one library scan after a download.
+- The activity and save logs each retain up to 500 recent entries. Entries longer than 4,096 characters are shortened. Copy and bug reports use this recent history.
 
 ## What's new in 0.8.1
 
